@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><title>Управление — МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=31"><link rel="icon" href="favicon.ico?v=31" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=31"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=31"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=31"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load"><b>МапПремия</b><span><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=32"><link rel="icon" href="favicon.ico?v=32" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=32"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=32"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=32"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load"><b>МапПремия</b><span><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
 <script type="module">
-import {ready,db,auth,FS,AU} from './fb.js?v=31';
-import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES} from './app.js?v=31';
+import {ready,db,auth,FS,AU} from './fb.js?v=32';
+import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES} from './app.js?v=32';
 const $=s=>document.querySelector(s),box=$('#box'),LBL={new:'Новая',approved:'Одобрена',rejected:'Отклонена'};
 const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
@@ -9,7 +9,7 @@ const shrinkIcon=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigi
 const shrinkCover=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{let W=Math.min(800,im.naturalWidth);for(let t=0;t<6;t++){const k=W/im.naturalWidth,c=document.createElement('canvas');c.width=W;c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',Math.max(.5,.78-t*.05));if(d.length<200000)return res(d);W=Math.round(W*.85)}rej(new Error('big'))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
 const pickImage=(title,pre,icon)=>new Promise(done=>{const sh=icon==='cover'?shrinkCover:icon?shrinkIcon:shrink;
   const m=document.createElement('div');m.className='mdl';
-  m.innerHTML='<div class="acard"><b>Превью для «'+esc(title)+'»</b><p><input type="file" id="pf" accept="image/*"></p><p><input id="pu" placeholder="или ссылка на картинку" value="'+esc(pre||'')+'"></p><p id="pm"></p><div class="bar"><button class="btn" id="po">Сохранить</button><button class="btn ghost" id="pn">'+(icon?(icon==='cover'?'Стандартный фон':'Стандартная'):'Без превью')+'</button><button class="btn ghost" id="pc">Отмена</button></div></div>';
+  m.innerHTML='<div class="acard"><b>Превью для "'+esc(title)+'"</b><p><input type="file" id="pf" accept="image/*"></p><p><input id="pu" placeholder="или ссылка на картинку" value="'+esc(pre||'')+'"></p><p id="pm"></p><div class="bar"><button class="btn" id="po">Сохранить</button><button class="btn ghost" id="pn">'+(icon?(icon==='cover'?'Стандартный фон':'Стандартная'):'Без превью')+'</button><button class="btn ghost" id="pc">Отмена</button></div></div>';
   document.body.appendChild(m);
   const q=s=>m.querySelector(s),msg=t=>q('#pm').textContent=t,close=v=>{m.remove();done(v)};
   q('#pn').onclick=()=>close('');q('#pc').onclick=()=>close(null);
@@ -31,7 +31,7 @@ const pickShots=(title,current)=>new Promise(done=>{
   const close=v=>{document.removeEventListener('keydown',cap);m.remove();done(v)};
   const cap=ev=>{if(ev.key==='Escape')close(null)};
   const draw=()=>{
-    m.innerHTML=`<div class="acard shots-editor" role="dialog" aria-modal="true" aria-label="Скриншоты"><b>Скриншоты для «${esc(title)}»</b><p class="text">Добавь до 6 скриншотов. Первый станет обложкой. Порядок можно менять перетаскиванием или стрелками.</p><div class="shots-list">${list.length?list.map((u,i)=>`<div class="shot-item" draggable="true" data-i="${i}"><img src="${esc(u)}" alt=""><div><span>${i===0?'Обложка':'Скриншот '+(i+1)}</span><div class="bar">${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="up" aria-label="Выше">↑</button>`:''}${i<list.length-1?`<button class="btn ghost" type="button" data-i="${i}" data-a="down" aria-label="Ниже">↓</button>`:''}${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="cover">На обложку</button>`:''}<button class="btn ghost" type="button" data-i="${i}" data-a="del">Удалить</button></div></div></div>`).join(''):'<p class="text">Пока нет скриншотов.</p>'}</div><p><input type="file" id="sf" accept="image/*" multiple></p><p><textarea id="su" placeholder="Или вставь ссылки на картинки — по одной в строке"></textarea></p><p class="text" id="sm"></p><div class="bar"><button class="btn" type="button" id="sadd">Добавить</button><button class="btn" type="button" id="sok">Готово</button><button class="btn ghost" type="button" id="sc">Отмена</button></div></div>`;
+    m.innerHTML=`<div class="acard shots-editor" role="dialog" aria-modal="true" aria-label="Скриншоты"><b>Скриншоты для "${esc(title)}"</b><p class="text">Добавь до 6 скриншотов. Первый станет обложкой. Порядок можно менять перетаскиванием или стрелками.</p><div class="shots-list">${list.length?list.map((u,i)=>`<div class="shot-item" draggable="true" data-i="${i}"><img src="${esc(u)}" alt=""><div><span>${i===0?'Обложка':'Скриншот '+(i+1)}</span><div class="bar">${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="up" aria-label="Выше">↑</button>`:''}${i<list.length-1?`<button class="btn ghost" type="button" data-i="${i}" data-a="down" aria-label="Ниже">↓</button>`:''}${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="cover">На обложку</button>`:''}<button class="btn ghost" type="button" data-i="${i}" data-a="del">Удалить</button></div></div></div>`).join(''):'<p class="text">Пока нет скриншотов.</p>'}</div><p><input type="file" id="sf" accept="image/*" multiple></p><p><textarea id="su" placeholder="Или вставь ссылки на картинки - по одной в строке"></textarea></p><p class="text" id="sm"></p><div class="bar"><button class="btn" type="button" id="sadd">Добавить</button><button class="btn" type="button" id="sok">Готово</button><button class="btn ghost" type="button" id="sc">Отмена</button></div></div>`;
     let dragI=-1;
     m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
       const i=+b.dataset.i,a=b.dataset.a;
@@ -59,7 +59,7 @@ const pickShots=(title,current)=>new Promise(done=>{
       if(list.length>6)list=list.slice(0,6);
       draw();
       const x=m.querySelector('#sm');
-      if(x)x.textContent=list.length>before?'Добавлено.':(list.length>=6?'Лимит — 6 скриншотов.':'Не удалось добавить. Проверь файл или ссылку.');
+      if(x)x.textContent=list.length>before?'Добавлено.':(list.length>=6?'Лимит - 6 скриншотов.':'Не удалось добавить. Проверь файл или ссылку.');
     };
     m.querySelector('#sok').onclick=()=>close(list);
     m.querySelector('#sc').onclick=()=>close(null);
@@ -85,7 +85,7 @@ const editEntry=async(id,fallback)=>{
     const m=document.createElement('div');m.className='mdl';
     const close=v=>{document.removeEventListener('keydown',cap);m.remove();done(v)};
     const cap=ev=>{if(ev.key==='Escape')close(false)};
-    m.innerHTML='<div class="acard" role="dialog" aria-modal="true" aria-label="Редактировать карту"><b>Карта «'+esc(d.name||fallback||'')+'»</b><p><input id="en" maxlength="200" placeholder="Название" value="'+esc(d.name||'')+'"></p><p><input id="ea" maxlength="200" placeholder="Автор" value="'+esc(d.author||'')+'"></p><p><input id="el" maxlength="500" placeholder="Ссылка на Minecraft Inside" value="'+esc(d.link||'')+'"></p><p><textarea id="ed" maxlength="2000" placeholder="Описание">'+esc(d.desc||'')+'</textarea></p><p class="text" id="em"></p><div class="bar"><button class="btn" id="es">Сохранить</button><button class="btn ghost" id="ec">Отмена</button></div></div>';
+    m.innerHTML='<div class="acard" role="dialog" aria-modal="true" aria-label="Редактировать карту"><b>Карта "'+esc(d.name||fallback||'')+'"</b><p><input id="en" maxlength="200" placeholder="Название" value="'+esc(d.name||'')+'"></p><p><input id="ea" maxlength="200" placeholder="Автор" value="'+esc(d.author||'')+'"></p><p><input id="el" maxlength="500" placeholder="Ссылка на Minecraft Inside" value="'+esc(d.link||'')+'"></p><p><textarea id="ed" maxlength="2000" placeholder="Описание">'+esc(d.desc||'')+'</textarea></p><p class="text" id="em"></p><div class="bar"><button class="btn" id="es">Сохранить</button><button class="btn ghost" id="ec">Отмена</button></div></div>';
     document.addEventListener('keydown',cap);
     m.addEventListener('click',ev=>{if(ev.target===m)close(false)});
     m.querySelector('#ec').onclick=()=>close(false);
@@ -121,7 +121,7 @@ async function apps(){
     const nm=Object.fromEntries((await FS.getDocs(col('nominations'))).docs.map(d=>[d.id,d.data().t]));
     DEFAULT.forEach(n=>nm[n.id]=nm[n.id]||n.t);
     const data={};s.docs.forEach(d=>data[d.id]=d.data());
-    el.innerHTML='<div class="bar" style="margin-bottom:1rem"><input id="appq" type="search" placeholder="Поиск заявок: название, автор, контакт" style="flex:1;min-width:0"></div><div id="applist">'+(s.docs.length?s.docs.map(d=>{const a=d.data();return '<div class="acard"><span class="st '+esc(a.status)+'">'+esc(LBL[a.status]||a.status)+'</span><b>'+esc(a.name)+'</b> — '+esc(a.author)+
+    el.innerHTML='<div class="bar" style="margin-bottom:1rem"><input id="appq" type="search" placeholder="Поиск заявок: название, автор, контакт" style="flex:1;min-width:0"></div><div id="applist">'+(s.docs.length?s.docs.map(d=>{const a=d.data();return '<div class="acard"><span class="st '+esc(a.status)+'">'+esc(LBL[a.status]||a.status)+'</span><b>'+esc(a.name)+'</b> - '+esc(a.author)+
       '<p>Версия: '+esc(a.version)+' · Выход: '+esc(a.date)+' · Контакты: '+esc(a.contact)+'</p><p>Номинации: '+esc((a.noms||[]).map(i=>nm[i]||i).join(', '))+'</p><p><a href="'+(/^https?:\/\//i.test(a.link)?esc(a.link):'#')+'" target="_blank" rel="noopener">Ссылка на карту</a></p><p>'+esc(a.desc)+'</p><p>'+esc(a.media)+'</p>'+(a.reason?'<p>Причина отклонения: '+esc(a.reason)+'</p>':'')+'<div class="bar"><button class="btn" data-id="'+d.id+'" data-a="ok">Одобрить</button><button class="btn ghost" data-id="'+d.id+'" data-a="no">Отклонить</button>'+(a.status==='approved'?'<button class="btn ghost" data-id="'+d.id+'" data-a="shots">Скриншоты</button><button class="btn ghost" data-id="'+d.id+'" data-a="img">Сменить превью</button>':'')+(a.status==='rejected'?'<button class="btn ghost" data-id="'+d.id+'" data-a="del">Удалить из базы</button>':'')+'</div></div>'}).join(''):'<p class="text">Заявок пока нет.</p>')+'</div>';
     const q=$('#appq');if(q)q.oninput=()=>{const v=q.value.trim().toLowerCase();el.querySelectorAll('#applist .acard').forEach(c=>{c.hidden=!!v&&!c.innerText.toLowerCase().includes(v)})};
     const rej=s.docs.filter(d=>d.data().status==='rejected');
@@ -129,7 +129,7 @@ async function apps(){
       $('#delall').onclick=async function(){if(!confirm('Удалить все отклонённые заявки ('+rej.length+') из базы? Это нельзя отменить.'))return;this.disabled=true;this.textContent='Удаляю…';let bad=0;for(const d of rej){try{await FS.deleteDoc(ref('applications',d.id))}catch(err){bad++}}if(bad)alert('Не удалось удалить: '+bad);apps()}}
     el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
       const id=b.dataset.id,a=data[id];b.disabled=true;
-      if(b.dataset.a==='del'){if(!confirm('Удалить заявку «'+a.name+'» из базы? Это нельзя отменить.')){b.disabled=false;return}try{await FS.deleteDoc(ref('applications',id))}catch(err){alert('Не получилось: '+err.message);b.disabled=false;return}return apps()}
+      if(b.dataset.a==='del'){if(!confirm('Удалить заявку "'+a.name+'" из базы? Это нельзя отменить.')){b.disabled=false;return}try{await FS.deleteDoc(ref('applications',id))}catch(err){alert('Не получилось: '+err.message);b.disabled=false;return}return apps()}
       if(b.dataset.a==='shots'){await saveShots(id,a.name);return apps()}
       if(b.dataset.a==='img'){
         let cur='',curImgs=[];try{const x=await FS.getDoc(ref('entries',id)),d=x.data()||{};cur=d.img||'';curImgs=Array.isArray(d.imgs)?d.imgs:[]}catch(err){}
@@ -159,7 +159,7 @@ async function people(){
   try{
     const [es,ns]=await Promise.all([FS.getDocs(col('entries')),FS.getDocs(FS.query(col('nominations'),FS.orderBy('order')))]);
     const list=ns.docs.length?ns.docs.map(d=>({id:d.id,t:d.data().t})):DEFAULT.map(n=>({id:n.id,t:n.t}));
-    el.innerHTML=es.docs.length?es.docs.map(d=>{const e=d.data(),sh=(Array.isArray(e.imgs)&&e.imgs.length)||(e.img?1:0);return '<div class="acard" data-id="'+esc(d.id)+'"><b>'+esc(e.name)+'</b> — '+esc(e.author)+'<div class="chips">'+list.map(n=>'<label class="chip"><input type="checkbox" value="'+esc(n.id)+'"'+((e.noms||[]).includes(n.id)?' checked':'')+'>'+esc(n.t)+'</label>').join('')+'</div><div class="bar"><button class="btn" data-a="savep">Сохранить</button><button class="btn ghost" data-a="editp">Изменить</button><button class="btn ghost" data-a="shotsp">Скриншоты ('+sh+')</button></div></div>'}).join(''):'<p class="text">Участников пока нет.</p>';
+    el.innerHTML=es.docs.length?es.docs.map(d=>{const e=d.data(),sh=(Array.isArray(e.imgs)&&e.imgs.length)||(e.img?1:0);return '<div class="acard" data-id="'+esc(d.id)+'"><b>'+esc(e.name)+'</b> - '+esc(e.author)+'<div class="chips">'+list.map(n=>'<label class="chip"><input type="checkbox" value="'+esc(n.id)+'"'+((e.noms||[]).includes(n.id)?' checked':'')+'>'+esc(n.t)+'</label>').join('')+'</div><div class="bar"><button class="btn" data-a="savep">Сохранить</button><button class="btn ghost" data-a="editp">Изменить</button><button class="btn ghost" data-a="shotsp">Скриншоты ('+sh+')</button></div></div>'}).join(''):'<p class="text">Участников пока нет.</p>';
     el.querySelectorAll('[data-a=savep]').forEach(b=>b.onclick=async()=>{
       const card=b.closest('.acard'),id=card.dataset.id,sel=[...card.querySelectorAll('input:checked')].map(i=>i.value);
       if(!sel.length)return alert('Отметь хотя бы одну номинацию.');
@@ -207,7 +207,7 @@ async function vote(){
           for(const n of list){const c=tally[n.id]||{};await FS.setDoc(ref('results',n.id),{counts:c,total:Object.values(c).reduce((a,x)=>a+x,0),at:FS.serverTimestamp()})}
           await setSt('closed');
         }else if(s==='reset'){
-          if(!confirm('Удалить ВСЕ голоса и результаты и вернуть голосование в состояние «не начато»?')){b.disabled=false;return}
+          if(!confirm('Удалить ВСЕ голоса и результаты и вернуть голосование в состояние "не начато"?')){b.disabled=false;return}
           const rs=await FS.getDocs(col('results'));
           await Promise.all([...vs.docs.map(d=>FS.deleteDoc(d.ref)),...rs.docs.map(d=>FS.deleteDoc(d.ref))]);
           await setSt('idle');
@@ -238,7 +238,7 @@ async function reps(){
       $('#na').disabled=true;m('Подтягиваю название…');
       const canon='https://www.youtube.com/watch?v='+vid;
       let title=$('#nt').value.trim().slice(0,200)||await ytTitle(canon);
-      if(!title){m('Название не подтянулось. Впиши его руками и нажми «Добавить» ещё раз.');$('#na').disabled=false;return}
+      if(!title){m('Название не подтянулось. Впиши его руками и нажми "Добавить" ещё раз.');$('#na').disabled=false;return}
       try{await FS.addDoc(col('replays'),{title,url:canon,vid,thumb:'',created:FS.serverTimestamp()});reps()}
       catch(err){m('Не получилось: '+err.message);$('#na').disabled=false}
     };
@@ -260,7 +260,7 @@ async function stage(){
   const el=$('#tab');el.innerHTML='Загрузка…';
   try{
     const s=await FS.getDoc(ref('settings','stage')),v=s.exists()?s.data():{n:1,name:STAGES[0][1]},n=Math.min(9,Math.max(1,parseInt(v.n)||1));
-    el.innerHTML='<div class="acard"><b>Этап премии</b><p>В углу сайта будет написано «Этап N · название».</p><p><select id="sn" aria-label="Номер этапа">'+STAGES.map(x=>'<option value="'+x[0]+'"'+(x[0]===n?' selected':'')+'>'+x[0]+'. '+esc(x[1])+'</option>').join('')+'</select></p><p><input id="st" value="'+esc(v.name||'')+'" placeholder="Название этапа" maxlength="60"></p><p class="text" id="sm2"></p><button class="btn" id="ss">Сохранить</button></div>';
+    el.innerHTML='<div class="acard"><b>Этап премии</b><p>В углу сайта будет написано "Этап N · название".</p><p><select id="sn" aria-label="Номер этапа">'+STAGES.map(x=>'<option value="'+x[0]+'"'+(x[0]===n?' selected':'')+'>'+x[0]+'. '+esc(x[1])+'</option>').join('')+'</select></p><p><input id="st" value="'+esc(v.name||'')+'" placeholder="Название этапа" maxlength="60"></p><p class="text" id="sm2"></p><button class="btn" id="ss">Сохранить</button></div>';
     $('#sn').onchange=()=>{$('#st').value=STAGES.find(x=>x[0]===+$('#sn').value)[1]};
     $('#ss').onclick=async()=>{
       const name=$('#st').value.trim().slice(0,60);
@@ -277,7 +277,7 @@ async function online(){
     try{
       const s=await FS.getDocs(FS.query(col('presence'),FS.where('t','>',FS.Timestamp.fromMillis(Date.now()-240000))));
       const by={};s.docs.forEach(d=>{const p=String(d.data().p||'');by[p]=(by[p]||0)+1});
-      const rows=Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([p,n])=>'<li>'+esc(PAGES[p]||p||'—')+': <b>'+n+'</b></li>').join('');
+      const rows=Object.entries(by).sort((x,y)=>y[1]-x[1]).map(([p,n])=>'<li>'+esc(PAGES[p]||p||'-')+': <b>'+n+'</b></li>').join('');
       const t=new Date().toLocaleTimeString('ru-RU');
       el.innerHTML='<div class="acard"><b>Сейчас на сайте</b><p style="font-size:2.4rem;margin:.4rem 0">'+s.docs.length+'</p><p class="text">Да.</p>'+(rows?'<ul class="rdates">'+rows+'</ul>':'<p class="text">Сейчас никого.</p>')+'<p class="text">Обновлено в '+t+'. квер лох.</p><div class="bar"><button class="btn" id="orf">Обновить</button><button class="btn ghost" id="ocl">Удалить старые записи (старше суток)</button></div><p class="text" id="om"></p></div>';
       $('#orf').onclick=draw;
