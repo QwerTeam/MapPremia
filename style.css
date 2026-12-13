@@ -184,6 +184,9 @@ button.preview{width:100%;border:0;color:var(--tx);cursor:pointer;font:inherit;p
 .nimg{width:48px;height:48px;flex:none;image-rendering:pixelated;background:#120d1c;border:2px solid var(--line);border-radius:6px}
 .nid{color:var(--mute);font-size:.8rem}
 .shots-editor{max-width:640px;max-height:calc(100vh - 2rem);overflow:auto}
+.shots-editor textarea{width:100%;min-height:90px}
+.shot-item{cursor:grab}
+.shot-item.drag{opacity:.45}
 .shots-list{display:grid;gap:.6rem;margin:1rem 0;max-height:46vh;overflow:auto}
 .shot-item{display:flex;gap:.75rem;align-items:center;background:#0d0a14;border:2px solid var(--line);border-radius:6px;padding:.5rem}
 .shot-item img{width:104px;height:58px;object-fit:cover;border-radius:4px;flex:none;background:#000}

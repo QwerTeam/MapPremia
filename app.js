@@ -194,6 +194,14 @@ if(page==='nomination'){
   const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
   const n=noms.find(x=>x.id===new URLSearchParams(location.search).get('id'))||noms[0];
   document.title=n.t+' — МапПремия';
+  const seoDesc=n.d||'Номинация МапПремии 2026: участники, скриншоты карт, описания и голосование.';
+  const setMeta=(sel,attr,val)=>{const el=document.querySelector(sel);if(el)el.setAttribute(attr,val)};
+  setMeta('meta[name=description]','content',seoDesc);
+  setMeta('meta[property="og:title"]','content',n.t+' — МапПремия');
+  setMeta('meta[property="og:description"]','content',seoDesc);
+  setMeta('meta[property="og:url"]','content',location.origin+location.pathname+'?id='+encodeURIComponent(n.id));
+  setMeta('meta[name="twitter:title"]','content',n.t+' — МапПремия');
+  setMeta('meta[name="twitter:description"]','content',seoDesc);
   $('#nhead').style.setProperty('--c',n.c);$('#grid').style.setProperty('--c',n.c);
   const ic=iconOf(n);
   $('#nhead').innerHTML=`<div class="nbox">${ic?`<img class="nico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p></div></div>`;
@@ -222,6 +230,13 @@ if(page==='nomination'){
     const opener=document.activeElement;
     const m=document.createElement('div');m.className='mdl entry-modal';
     let ei=Math.max(0,Math.min(start,list.length-1)),si=0,shots=[],touchX=0,touchY=0,touchMedia=false;
+    let hist=false;
+    const baseUrl=()=>location.pathname+'?id='+encodeURIComponent(n.id);
+    const urlFor=()=>baseUrl()+'#e-'+hid(list[ei].id);
+    const preload=()=>{
+      if(shots.length>1)[si+1,si-1].forEach(k=>{const u=shots[(k+shots.length)%shots.length];if(u){const im=new Image();im.src=u}});
+      if(list.length>1)[1,-1].forEach(d=>{const u=entryImgs(list[(ei+d+list.length)%list.length])[0];if(u){const im=new Image();im.src=u}});
+    };
     const goShot=n=>{
       if(shots.length<2)return;
       si=(n+shots.length)%shots.length;
@@ -229,16 +244,17 @@ if(page==='nomination'){
       if(track)track.style.transform=`translateX(-${si*100}%)`;
       m.querySelectorAll('.entry-dot').forEach((d,j)=>{d.classList.toggle('on',j===si);d.setAttribute('aria-selected',j===si?'true':'false')});
       const c=m.querySelector('.entry-shot-count');if(c)c.textContent=`${si+1} / ${shots.length}`;
+      preload();
     };
-    const syncHash=()=>{try{history.replaceState(null,'','?id='+encodeURIComponent(n.id)+'#e-'+hid(list[ei].id))}catch(err){}};
+    const syncHash=()=>{if(!hist)return;try{history.replaceState({mpModal:1},'',urlFor())}catch(err){}};
     const render=()=>{
       const e=list[ei];shots=entryImgs(e);if(si>=shots.length)si=0;
       const count=shots.length,dots=count>1?`<div class="entry-dots" role="tablist" aria-label="Скриншоты">${shots.map((_,j)=>`<button type="button" class="entry-dot${j===si?' on':''}" data-shot="${j}" role="tab" aria-selected="${j===si?'true':'false'}" aria-label="Скриншот ${j+1} из ${count}"></button>`).join('')}</div>`:'';
       const media=count?`<div class="entry-track" style="transform:translateX(-${si*100}%)">${shots.map((u,j)=>`<figure class="entry-slide"><img src="${esc(u)}" alt="${esc(e.name)} — скриншот ${j+1}" referrerpolicy="no-referrer" loading="${j?'lazy':'eager'}" onerror="this.closest('.entry-slide').classList.add('bad')"></figure>`).join('')}</div>`:'<div class="entry-empty">Скриншот не добавлен</div>';
       m.innerHTML=`<div class="entry-carousel" role="dialog" aria-modal="true" aria-label="Карточка карты ${esc(e.name)}"><button class="entry-close" type="button" aria-label="Закрыть">×</button><div class="entry-media">${media}${count>1?`<button class="entry-arrow prev" type="button" data-shot-prev aria-label="Предыдущий скриншот">←</button><button class="entry-arrow next" type="button" data-shot-next aria-label="Следующий скриншот">→</button><div class="entry-shot-count" aria-live="polite">${si+1} / ${count}</div>`:''}${dots}</div><div class="entry-info"><span class="entry-kicker">${esc(n.t)}</span><h3 class="entry-name" title="${esc(e.name)}">${esc(e.name)}</h3><span class="entry-author">Автор: ${esc(e.author||'не указан')}</span>${e.desc?`<p class="entry-desc">${esc(e.desc)}</p>`:''}<div class="entry-nav">${list.length>1?`<button class="btn ghost entry-step" type="button" data-entry-prev aria-label="Предыдущая карта">← Карта</button><button class="btn ghost entry-step" type="button" data-entry-next aria-label="Следующая карта">Карта →</button>`:''}<span class="entry-pos">${ei+1} / ${list.length}</span></div><div class="entry-actions"><button class="btn ghost entry-share" type="button">Поделиться</button><a class="btn entry-link" href="${safeUrl(e.link)}" target="_blank" rel="noopener noreferrer">Перейти к карте ↗</a></div></div></div>`;
       m.querySelectorAll('.entry-slide').forEach((sl,j)=>{const u=shots[j];if(u)sl.style.backgroundImage='url("'+String(u).replace(/"/g,'%22')+'")'});
-      const x=m.querySelector('.entry-close');if(x)x.focus({preventScroll:true});
-      syncHash();
+      const x=m.querySelector('.entry-close');if(x&&!m.contains(document.activeElement))x.focus({preventScroll:true});
+      syncHash();preload();
     };
     const goEntry=d=>{if(list.length<2)return;ei=(ei+d+list.length)%list.length;si=0;render()};
     const share=async()=>{
@@ -246,9 +262,27 @@ if(page==='nomination'){
       try{if(navigator.share){await navigator.share({title:'МапПремия',text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
       try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}catch(err){prompt('Скопируй ссылку:',url)}
     };
-    const close=()=>{m.remove();document.removeEventListener('keydown',kd);document.body.classList.remove('modal-open');try{opener&&opener.focus&&opener.focus({preventScroll:true})}catch(err){}};
+    const cleanup=()=>{
+      m.remove();document.removeEventListener('keydown',kd);removeEventListener('popstate',onPop);document.body.classList.remove('modal-open');
+      try{opener&&opener.focus&&opener.focus({preventScroll:true})}catch(err){}
+    };
+    const close=fromPop=>{
+      if(!m.isConnected)return;
+      cleanup();
+      if(fromPop)return;
+      if(hist){try{history.back()}catch(err){}}else{try{history.replaceState(null,'',baseUrl())}catch(err){}}
+    };
+    const onPop=()=>close(true);
     const kd=ev=>{
       if(ev.key==='Escape'){ev.preventDefault();close();return}
+      if(ev.key==='Tab'){
+        const f=[...m.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+        if(!f.length){ev.preventDefault();return}
+        const first=f[0],last=f[f.length-1];
+        if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}
+        else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
+        return;
+      }
       if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
         ev.preventDefault();
         if(shots.length>1)goShot(si+(ev.key==='ArrowRight'?1:-1));
@@ -276,10 +310,15 @@ if(page==='nomination'){
     });
     m.addEventListener('touchstart',ts,{passive:true});
     m.addEventListener('touchend',te,{passive:true});
-    document.body.classList.add('modal-open');document.body.appendChild(m);render();document.addEventListener('keydown',kd);
+    document.body.classList.add('modal-open');document.body.appendChild(m);
+    try{
+      if(location.hash.startsWith('#e-')){history.replaceState({mpBase:1},'',urlFor());hist=false}
+      else{history.replaceState({mpBase:1},'',baseUrl());history.pushState({mpModal:1},'',urlFor());hist=true}
+    }catch(err){hist=false}
+    render();document.addEventListener('keydown',kd);addEventListener('popstate',onPop);
   };
   const deepLink=()=>{
-    if(!/^#e-/.test(location.hash))return;
+    if(!/^#e-/.test(location.hash)||document.querySelector('.entry-modal'))return;
     const i=curList.findIndex(x=>'#e-'+hid(x.id)===location.hash);
     if(i>=0)openCarousel(i);
   };
