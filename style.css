@@ -422,9 +422,14 @@ header,main,footer{min-width:0}
  .pxstamp b{font-size:1.2rem;white-space:normal;max-width:86vw}
 }
 @media(max-width:700px){
- .nbox{gap:.9rem}
+ .nbox{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ico title" "desc desc";column-gap:.8rem;row-gap:.4rem;align-items:center}
+ .nbox>.nico{grid-area:ico}
+ .nbox>div{display:contents}
+ .nhead h2{grid-area:title;margin:0;font-size:clamp(1.45rem,6.4vw,2.1rem)}
+ .nhead p{grid-area:desc;margin:.15rem 0 0;max-width:none}
  .nico{width:56px;height:56px;padding:6px}
- header nav{-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+ header nav{flex-wrap:wrap;overflow:visible;justify-content:center;row-gap:.3rem;mask-image:none;-webkit-mask-image:none}
+ nav a{font-size:.72rem;padding:.45rem .6rem;min-height:36px}
  .grid{gap:1rem;margin-top:1.2rem}
 }
 @media(max-width:360px){.hero h1{font-size:8vw}nav a{font-size:.72rem;padding:.55rem .55rem}}
