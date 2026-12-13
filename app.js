@@ -277,6 +277,11 @@ if(page==='nomination'){
     m.addEventListener('touchend',te,{passive:true});
     document.body.classList.add('modal-open');document.body.appendChild(m);render();document.addEventListener('keydown',kd);
   };
+  const deepLink=()=>{
+    if(!/^#e-/.test(location.hash))return;
+    const i=curList.findIndex(x=>'#e-'+hid(x.id)===location.hash);
+    if(i>=0)openCarousel(i);
+  };
   $('#grid').addEventListener('click',async e=>{
     const preview=e.target.closest('.preview');if(preview){openCarousel(+preview.dataset.index);return}
     const v=e.target.closest('.vt');
@@ -299,6 +304,8 @@ if(page==='nomination'){
     const url=location.origin+location.pathname+'?id='+encodeURIComponent(n.id)+'#e-'+b.dataset.h,name=b.closest('.card').querySelector('b').textContent,text='Голосуй за «'+name+'» в номинации «'+n.t+'» — МапПремия';
     try{if(navigator.share){await navigator.share({title:'МапПремия',text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
     try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}catch(err){prompt('Скопируй ссылку:',url)}});
+  deepLink();
+  addEventListener('hashchange',deepLink);
   const loadMy=async()=>{if(!u){my=null;return}const s=await FS.getDocs(FS.query(FS.collection(db,'votes'),FS.where('uid','==',u.uid)));const d=s.docs.map(x=>x.data()).find(x=>x.nom===n.id);my=d?d.entry:null};
   if(ready){
     AU.onAuthStateChanged(auth,async x=>{u=x;my=null;try{await loadMy()}catch(err){}draw()});
