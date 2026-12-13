@@ -17,7 +17,7 @@
 У документа Firestore лимит ~1 МБ, поэтому в админке стоит ограничение на размер и количество скриншотов.
 
 ### App Check (рекомендуется включить)
-1. Firebase Console → App Check → приложения → reCAPTCHA v3.
+1. Firebase Console -> App Check -> приложения -> reCAPTCHA v3.
 2. Зарегистрировать сайт `medele857.github.io` и получить site key.
 3. Вписать ключ в `appcheck-config.js`: `export const appCheckKey='...';`
 4. После проверки включить Enforce для Firestore.
@@ -33,4 +33,4 @@
 4. В `app.js` ничего менять не нужно - `entryImgs()` уже понимает http-ссылки.
 
 ## Деплой
-Пуш в `main` → GitHub Pages собирает сайт из корня репозитория. Для сброса кеша статики при изменениях `app.js`/`style.css` поднимается параметр `?v=` в HTML.
+Пуш в `main` -> GitHub Pages собирает сайт из корня репозитория. Для сброса кеша статики при изменениях `app.js`/`style.css` поднимается параметр `?v=` в HTML.
