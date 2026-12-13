@@ -253,6 +253,7 @@ if(page==='nomination'){
   requestAnimationFrame(centerTabs);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(centerTabs);
   addEventListener('resize',centerTabs);
+  addEventListener('pageshow',()=>{centerTabs();requestAnimationFrame(centerTabs)});
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
   $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
   let st='idle',my=null,u=null,res=null,first=true,curList=[];
