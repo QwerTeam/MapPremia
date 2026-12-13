@@ -36,6 +36,17 @@ export const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
 export const STAGES=[[1,'Отбор карт'],[2,'Финалисты'],[3,'Голосование аудитории'],[4,'Итоги и победители']];
 const imgOk=u=>/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(u||'');
 const safeUrl=u=>/^https?:\/\//i.test(u)?esc(u):'#';
+export const entryImgs=e=>{
+  const list=[];
+  const add=u=>{const v=String(u||'').trim();if(imgOk(v)&&!list.includes(v))list.push(v)};
+  if(Array.isArray(e&&e.imgs))(e.imgs||[]).forEach(add);
+  else if(typeof(e&&e.imgs)==='string')String(e.imgs).split(/[\s,]+/).forEach(add);
+  add(e&&e.img);
+  if(e&&typeof e.media==='string')String(e.media).split(/[\s,;]+/).forEach(u=>{
+    if(/^https?:\/\/.+/i.test(u)&&!/youtu\.?be|youtube/i.test(u)&&!/\.(mp4|webm|mov)(\?|#|$)/i.test(u))add(u);
+  });
+  return list;
+};
 export async function getNoms(){
   if(!ready)return DEFAULT;
   try{const s=await FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')));
@@ -188,7 +199,7 @@ if(page==='nomination'){
   $('#nhead').innerHTML=`<div class="nbox">${ic?`<img class="nico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p></div></div>`;
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
   $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
-  let st='idle',my=null,u=null,res=null,first=true;
+  let st='idle',my=null,u=null,res=null,first=true,curList=[];
   const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
   const draw=()=>{
     const cnt=st==='closed'&&res&&res.counts?res.counts:null;
@@ -198,13 +209,76 @@ if(page==='nomination'){
     const vbtn=e=>{if(st==='open'){if(my===e.id)return '<button class="btn ghost" disabled>Твой голос</button>';return `<button class="btn vt" data-id="${esc(e.id)}">${my?'Отдать голос сюда':'Голосовать'}</button>`}
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
-    $('#grid').innerHTML=arr.length?arr.map(e=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top;return `<div class="card${win?' win':''}" id="e-${hid(e.id)}"><a class="img" href="${safeUrl(e.link)}" target="_blank" rel="noopener">${imgOk(e.img)?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</a><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<a class="btn ghost" href="${safeUrl(e.link)}" target="_blank" rel="noopener">Minecraft Inside</a><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
+    curList=arr;
+    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview" type="button" data-index="${i}" aria-label="Открыть «${esc(e.name)}»">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="preview-badge">Смотреть${pics.length>1?' · '+pics.length+' фото':''}</span></button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<a class="btn ghost" href="${safeUrl(e.link)}" target="_blank" rel="noopener">Minecraft Inside</a><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
     first=false;
   };
   draw();
+  const openCarousel=start=>{
+    const list=curList;
+    if(!list||!list.length)return;
+    const opener=document.activeElement;
+    const m=document.createElement('div');m.className='mdl entry-modal';
+    let ei=Math.max(0,Math.min(start,list.length-1)),si=0,shots=[],touchX=0,touchY=0,touchMedia=false;
+    const goShot=n=>{
+      if(shots.length<2)return;
+      si=(n+shots.length)%shots.length;
+      const track=m.querySelector('.entry-track');
+      if(track)track.style.transform=`translateX(-${si*100}%)`;
+      m.querySelectorAll('.entry-dot').forEach((d,j)=>{d.classList.toggle('on',j===si);d.setAttribute('aria-selected',j===si?'true':'false')});
+      const c=m.querySelector('.entry-shot-count');if(c)c.textContent=`${si+1} / ${shots.length}`;
+    };
+    const syncHash=()=>{try{history.replaceState(null,'','?id='+encodeURIComponent(n.id)+'#e-'+hid(list[ei].id))}catch(err){}};
+    const render=()=>{
+      const e=list[ei];shots=entryImgs(e);if(si>=shots.length)si=0;
+      const count=shots.length,dots=count>1?`<div class="entry-dots" role="tablist" aria-label="Скриншоты">${shots.map((_,j)=>`<button type="button" class="entry-dot${j===si?' on':''}" data-shot="${j}" role="tab" aria-selected="${j===si?'true':'false'}" aria-label="Скриншот ${j+1} из ${count}"></button>`).join('')}</div>`:'';
+      const media=count?`<div class="entry-track" style="transform:translateX(-${si*100}%)">${shots.map((u,j)=>`<figure class="entry-slide"><img src="${esc(u)}" alt="${esc(e.name)} — скриншот ${j+1}" referrerpolicy="no-referrer" loading="${j?'lazy':'eager'}" onerror="this.closest('.entry-slide').classList.add('bad')"></figure>`).join('')}</div>`:'<div class="entry-empty">Скриншот не добавлен</div>';
+      m.innerHTML=`<div class="entry-carousel" role="dialog" aria-modal="true" aria-label="Карточка карты ${esc(e.name)}"><button class="entry-close" type="button" aria-label="Закрыть">×</button><div class="entry-media">${media}${count>1?`<button class="entry-arrow prev" type="button" data-shot-prev aria-label="Предыдущий скриншот">←</button><button class="entry-arrow next" type="button" data-shot-next aria-label="Следующий скриншот">→</button><div class="entry-shot-count" aria-live="polite">${si+1} / ${count}</div>`:''}${dots}</div><div class="entry-info"><span class="entry-kicker">${esc(n.t)}</span><h3 class="entry-name">${esc(e.name)}</h3><span class="entry-author">Автор: ${esc(e.author||'не указан')}</span>${e.desc?`<p class="entry-desc">${esc(e.desc)}</p>`:''}<div class="entry-nav">${list.length>1?`<button class="btn ghost entry-step" type="button" data-entry-prev aria-label="Предыдущая карта">← Карта</button><button class="btn ghost entry-step" type="button" data-entry-next aria-label="Следующая карта">Карта →</button>`:''}<span class="entry-pos">${ei+1} / ${list.length}</span></div><div class="entry-actions"><button class="btn ghost entry-share" type="button">Поделиться</button><a class="btn entry-link" href="${safeUrl(e.link)}" target="_blank" rel="noopener noreferrer">Перейти к карте ↗</a></div></div></div>`;
+      const x=m.querySelector('.entry-close');if(x)x.focus({preventScroll:true});
+      syncHash();
+    };
+    const goEntry=d=>{if(list.length<2)return;ei=(ei+d+list.length)%list.length;si=0;render()};
+    const share=async()=>{
+      const e=list[ei],url=location.origin+location.pathname+'?id='+encodeURIComponent(n.id)+'#e-'+hid(e.id),text='Смотри «'+e.name+'» в номинации «'+n.t+'» — МапПремия';
+      try{if(navigator.share){await navigator.share({title:'МапПремия',text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
+      try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}catch(err){prompt('Скопируй ссылку:',url)}
+    };
+    const close=()=>{m.remove();document.removeEventListener('keydown',kd);document.body.classList.remove('modal-open');try{opener&&opener.focus&&opener.focus({preventScroll:true})}catch(err){}};
+    const kd=ev=>{
+      if(ev.key==='Escape'){ev.preventDefault();close();return}
+      if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+        ev.preventDefault();
+        if(shots.length>1)goShot(si+(ev.key==='ArrowRight'?1:-1));
+        else goEntry(ev.key==='ArrowRight'?1:-1);
+        return;
+      }
+      if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();goEntry(ev.key==='ArrowDown'?1:-1)}
+    };
+    const ts=ev=>{const p=ev.changedTouches&&ev.changedTouches[0];if(!p)return;touchX=p.clientX;touchY=p.clientY;touchMedia=!!ev.target.closest('.entry-media')};
+    const te=ev=>{
+      if(!touchMedia)return;touchMedia=false;
+      const p=ev.changedTouches&&ev.changedTouches[0];if(!p)return;
+      const dx=p.clientX-touchX,dy=p.clientY-touchY;
+      if(Math.abs(dx)<45||Math.abs(dx)<=Math.abs(dy))return;
+      if(shots.length>1)goShot(si+(dx<0?1:-1));else goEntry(dx<0?1:-1);
+    };
+    m.addEventListener('click',ev=>{
+      if(ev.target===m){close();return}
+      const dot=ev.target.closest('[data-shot]');if(dot){goShot(+dot.dataset.shot);return}
+      if(ev.target.closest('[data-shot-prev]')){goShot(si-1);return}
+      if(ev.target.closest('[data-shot-next]')){goShot(si+1);return}
+      if(ev.target.closest('[data-entry-prev]')){goEntry(-1);return}
+      if(ev.target.closest('[data-entry-next]')){goEntry(1);return}
+      if(ev.target.closest('.entry-share')){share();return}
+    });
+    m.addEventListener('touchstart',ts,{passive:true});
+    m.addEventListener('touchend',te,{passive:true});
+    document.body.classList.add('modal-open');document.body.appendChild(m);render();document.addEventListener('keydown',kd);
+  };
   $('#grid').addEventListener('click',async e=>{
+    const preview=e.target.closest('.preview');if(preview){openCarousel(+preview.dataset.index);return}
     const v=e.target.closest('.vt');
     if(v){
       if(!ready)return;

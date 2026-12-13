@@ -23,6 +23,48 @@ const pickImage=(title,pre,icon)=>new Promise(done=>{const sh=icon==='cover'?shr
     }catch(e){msg('Не получилось прочитать файл. Попробуй другую картинку.');q('#po').disabled=false}
   };
 });
+const shotOk=u=>/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(u||'');
+const mediaShots=t=>String(t||'').split(/[\s,;]+/).map(u=>u.trim()).filter(u=>/^https?:\/\//i.test(u)&&!/youtu\.?be|youtube/i.test(u)&&!/\.(mp4|webm|mov)(\?|#|$)/i.test(u)).slice(0,8);
+const pickShots=(title,current)=>new Promise(done=>{
+  let list=(Array.isArray(current)?current.filter(shotOk):[]).slice(0,6);
+  const m=document.createElement('div');m.className='mdl';
+  const close=v=>{document.removeEventListener('keydown',cap);m.remove();done(v)};
+  const cap=ev=>{if(ev.key==='Escape')close(null)};
+  const draw=()=>{
+    m.innerHTML=`<div class="acard shots-editor" role="dialog" aria-modal="true" aria-label="Скриншоты"><b>Скриншоты для «${esc(title)}»</b><p class="text">Добавь до 6 скриншотов. Первый станет обложкой карточки и модального окна.</p><div class="shots-list">${list.length?list.map((u,i)=>`<div class="shot-item"><img src="${esc(u)}" alt=""><div><span>${i===0?'Обложка':'Скриншот '+(i+1)}</span><div class="bar">${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="cover">На обложку</button>`:''}<button class="btn ghost" type="button" data-i="${i}" data-a="del">Удалить</button></div></div></div>`).join(''):'<p class="text">Пока нет скриншотов.</p>'}</div><p><input type="file" id="sf" accept="image/*" multiple></p><p><textarea id="su" placeholder="Или вставь ссылки на картинки — по одной в строке"></textarea></p><p class="text" id="sm"></p><div class="bar"><button class="btn" type="button" id="sadd">Добавить</button><button class="btn" type="button" id="sok">Готово</button><button class="btn ghost" type="button" id="sc">Отмена</button></div></div>`;
+    m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      if(b.dataset.a==='del')list.splice(i,1);
+      else if(b.dataset.a==='cover'&&i>0){const u=list.splice(i,1)[0];list.unshift(u)}
+      draw();
+    });
+    m.querySelector('#sadd').onclick=async()=>{
+      const btn=m.querySelector('#sadd'),f=m.querySelector('#sf'),ta=m.querySelector('#su');
+      btn.disabled=true;const msg=m.querySelector('#sm');if(msg)msg.textContent='Добавляю…';
+      const before=list.length;
+      for(const file of [...(f.files||[])]){
+        if(list.length>=6)break;
+        try{const u=await shrink(URL.createObjectURL(file));if(!list.includes(u))list.push(u)}catch(err){}
+      }
+      String(ta.value||'').split(/[\s,;]+/).forEach(u=>{u=u.trim();if(u&&list.length<6&&/^https?:\/\//i.test(u)&&!list.includes(u))list.push(u)});
+      if(list.length>6)list=list.slice(0,6);
+      draw();
+      const x=m.querySelector('#sm');
+      if(x)x.textContent=list.length>before?'Добавлено.':(list.length>=6?'Лимит — 6 скриншотов.':'Не удалось добавить. Проверь файл или ссылку.');
+    };
+    m.querySelector('#sok').onclick=()=>close(list);
+    m.querySelector('#sc').onclick=()=>close(null);
+  };
+  document.addEventListener('keydown',cap);
+  m.addEventListener('click',ev=>{if(ev.target===m)close(null)});
+  document.body.appendChild(m);draw();
+});
+const saveShots=async(id,title)=>{
+  let cur=[];try{const x=await FS.getDoc(ref('entries',id)),d=x.data()||{};cur=Array.isArray(d.imgs)&&d.imgs.length?d.imgs:(d.img?[d.img]:[])}catch(err){}
+  const list=await pickShots(title,cur);
+  if(list===null)return false;
+  try{await FS.updateDoc(ref('entries',id),{imgs:list,img:list[0]||''});return true}catch(err){alert('Не получилось сохранить скриншоты: '+err.message);return false}
+};
 if(!ready)box.innerHTML='<p class="text">Firebase не настроен.</p>';
 else AU.onAuthStateChanged(auth,u=>{
   if(!u){box.innerHTML='<button class="btn" id="in">Войти через Google</button>';$('#in').onclick=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider());}
@@ -46,17 +88,18 @@ async function apps(){
     DEFAULT.forEach(n=>nm[n.id]=nm[n.id]||n.t);
     const data={};s.docs.forEach(d=>data[d.id]=d.data());
     el.innerHTML=s.docs.length?s.docs.map(d=>{const a=d.data();return '<div class="acard"><span class="st '+esc(a.status)+'">'+esc(LBL[a.status]||a.status)+'</span><b>'+esc(a.name)+'</b> — '+esc(a.author)+
-      '<p>Версия: '+esc(a.version)+' · Выход: '+esc(a.date)+' · Контакты: '+esc(a.contact)+'</p><p>Номинации: '+esc((a.noms||[]).map(i=>nm[i]||i).join(', '))+'</p><p><a href="'+(/^https?:\/\//i.test(a.link)?esc(a.link):'#')+'" target="_blank" rel="noopener">Ссылка на карту</a></p><p>'+esc(a.desc)+'</p><p>'+esc(a.media)+'</p><div class="bar"><button class="btn" data-id="'+d.id+'" data-a="ok">Одобрить</button><button class="btn ghost" data-id="'+d.id+'" data-a="no">Отклонить</button>'+(a.status==='approved'?'<button class="btn ghost" data-id="'+d.id+'" data-a="img">Сменить превью</button>':'')+(a.status==='rejected'?'<button class="btn ghost" data-id="'+d.id+'" data-a="del">Удалить из базы</button>':'')+'</div></div>'}).join(''):'<p class="text">Заявок пока нет.</p>';
+      '<p>Версия: '+esc(a.version)+' · Выход: '+esc(a.date)+' · Контакты: '+esc(a.contact)+'</p><p>Номинации: '+esc((a.noms||[]).map(i=>nm[i]||i).join(', '))+'</p><p><a href="'+(/^https?:\/\//i.test(a.link)?esc(a.link):'#')+'" target="_blank" rel="noopener">Ссылка на карту</a></p><p>'+esc(a.desc)+'</p><p>'+esc(a.media)+'</p><div class="bar"><button class="btn" data-id="'+d.id+'" data-a="ok">Одобрить</button><button class="btn ghost" data-id="'+d.id+'" data-a="no">Отклонить</button>'+(a.status==='approved'?'<button class="btn ghost" data-id="'+d.id+'" data-a="shots">Скриншоты</button><button class="btn ghost" data-id="'+d.id+'" data-a="img">Сменить превью</button>':'')+(a.status==='rejected'?'<button class="btn ghost" data-id="'+d.id+'" data-a="del">Удалить из базы</button>':'')+'</div></div>'}).join(''):'<p class="text">Заявок пока нет.</p>';
     const rej=s.docs.filter(d=>d.data().status==='rejected');
     if(rej.length){el.insertAdjacentHTML('afterbegin','<div class="acard"><b>Отклонённых заявок: '+rej.length+'</b><p>Они занимают места в лимите авторов. После удаления автор снова сможет подать заявку.</p><div class="bar"><button class="btn" id="delall">Удалить все отклонённые</button></div></div>');
       $('#delall').onclick=async function(){if(!confirm('Удалить все отклонённые заявки ('+rej.length+') из базы? Это нельзя отменить.'))return;this.disabled=true;this.textContent='Удаляю…';let bad=0;for(const d of rej){try{await FS.deleteDoc(ref('applications',d.id))}catch(err){bad++}}if(bad)alert('Не удалось удалить: '+bad);apps()}}
     el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{
       const id=b.dataset.id,a=data[id];b.disabled=true;
       if(b.dataset.a==='del'){if(!confirm('Удалить заявку «'+a.name+'» из базы? Это нельзя отменить.')){b.disabled=false;return}try{await FS.deleteDoc(ref('applications',id))}catch(err){alert('Не получилось: '+err.message);b.disabled=false;return}return apps()}
+      if(b.dataset.a==='shots'){await saveShots(id,a.name);return apps()}
       if(b.dataset.a==='img'){
-        let cur='';try{const x=await FS.getDoc(ref('entries',id));cur=(x.data()||{}).img||''}catch(err){}
+        let cur='',curImgs=[];try{const x=await FS.getDoc(ref('entries',id)),d=x.data()||{};cur=d.img||'';curImgs=Array.isArray(d.imgs)?d.imgs:[]}catch(err){}
         const img=await pickImage(a.name,/^https?:/i.test(cur)?cur:'');
-        if(img!==null)await FS.updateDoc(ref('entries',id),{img});
+        if(img!==null){const imgs=[img,...curImgs.filter(u=>u!==img)].filter(Boolean).slice(0,6);await FS.updateDoc(ref('entries',id),{img,imgs})}
         return apps();
       }
       if(b.dataset.a==='ok'){let img='';b.textContent='Ищу превью…';
@@ -64,7 +107,8 @@ async function apps(){
         let ok=false;if(/^https?:\/\//i.test(img)){try{img=await shrink(img);ok=true}catch(err){}}
         if(!ok){img=await pickImage(a.name,img);if(img===null)img=''}
         if(!/^(https?:\/\/|data:image\/)/i.test(img))img='';
-        await FS.setDoc(ref('entries',id),{name:a.name,author:a.author,link:a.link,noms:a.noms||[],desc:a.desc||'',img});await FS.updateDoc(ref('applications',id),{status:'approved'})}
+        const imgs=[...new Set([...(img?[img]:[]),...mediaShots(a.media)])].slice(0,6);
+        await FS.setDoc(ref('entries',id),{name:a.name,author:a.author,link:a.link,noms:a.noms||[],desc:a.desc||'',img:imgs[0]||'',imgs});await FS.updateDoc(ref('applications',id),{status:'approved'})}
       else{await FS.deleteDoc(ref('entries',id));await FS.updateDoc(ref('applications',id),{status:'rejected'})}
       apps();
     });
@@ -75,13 +119,19 @@ async function people(){
   try{
     const [es,ns]=await Promise.all([FS.getDocs(col('entries')),FS.getDocs(FS.query(col('nominations'),FS.orderBy('order')))]);
     const list=ns.docs.length?ns.docs.map(d=>({id:d.id,t:d.data().t})):DEFAULT.map(n=>({id:n.id,t:n.t}));
-    el.innerHTML=es.docs.length?es.docs.map(d=>{const e=d.data();return '<div class="acard" data-id="'+esc(d.id)+'"><b>'+esc(e.name)+'</b> — '+esc(e.author)+'<div class="chips">'+list.map(n=>'<label class="chip"><input type="checkbox" value="'+esc(n.id)+'"'+((e.noms||[]).includes(n.id)?' checked':'')+'>'+esc(n.t)+'</label>').join('')+'</div><div class="bar"><button class="btn" data-a="savep">Сохранить</button></div></div>'}).join(''):'<p class="text">Участников пока нет.</p>';
+    el.innerHTML=es.docs.length?es.docs.map(d=>{const e=d.data(),sh=(Array.isArray(e.imgs)&&e.imgs.length)||(e.img?1:0);return '<div class="acard" data-id="'+esc(d.id)+'"><b>'+esc(e.name)+'</b> — '+esc(e.author)+'<div class="chips">'+list.map(n=>'<label class="chip"><input type="checkbox" value="'+esc(n.id)+'"'+((e.noms||[]).includes(n.id)?' checked':'')+'>'+esc(n.t)+'</label>').join('')+'</div><div class="bar"><button class="btn" data-a="savep">Сохранить</button><button class="btn ghost" data-a="shotsp">Скриншоты ('+sh+')</button></div></div>'}).join(''):'<p class="text">Участников пока нет.</p>';
     el.querySelectorAll('[data-a=savep]').forEach(b=>b.onclick=async()=>{
       const card=b.closest('.acard'),id=card.dataset.id,sel=[...card.querySelectorAll('input:checked')].map(i=>i.value);
       if(!sel.length)return alert('Отметь хотя бы одну номинацию.');
       b.disabled=true;
       try{await FS.updateDoc(ref('entries',id),{noms:sel});try{await FS.updateDoc(ref('applications',id),{noms:sel})}catch(err){}b.textContent='Сохранено'}catch(err){b.textContent='Ошибка'}
       setTimeout(()=>{b.textContent='Сохранить';b.disabled=false},1200);
+    });
+    el.querySelectorAll('[data-a=shotsp]').forEach(b=>b.onclick=async()=>{
+      const card=b.closest('.acard'),id=card.dataset.id,name=card.querySelector('b').textContent;
+      b.disabled=true;
+      const ok=await saveShots(id,name);
+      if(ok)people();else b.disabled=false;
     });
   }catch(e){denied()}
 }
