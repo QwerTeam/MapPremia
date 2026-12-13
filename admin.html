@@ -63,6 +63,11 @@ const saveShots=async(id,title)=>{
   let cur=[];try{const x=await FS.getDoc(ref('entries',id)),d=x.data()||{};cur=Array.isArray(d.imgs)&&d.imgs.length?d.imgs:(d.img?[d.img]:[])}catch(err){}
   const list=await pickShots(title,cur);
   if(list===null)return false;
+  const size=()=>list.reduce((s,u)=>s+String(u||'').length,0)+String(list[0]||'').length;
+  if(size()>800000){
+    while(list.length>1&&size()>800000)list.pop();
+    alert('Скриншоты слишком тяжёлые для одного документа, оставил первые '+list.length+'. Уменьши размер файлов и попробуй снова.');
+  }
   try{await FS.updateDoc(ref('entries',id),{imgs:list,img:list[0]||''});return true}catch(err){alert('Не получилось сохранить скриншоты: '+err.message);return false}
 };
 if(!ready)box.innerHTML='<p class="text">Firebase не настроен.</p>';
