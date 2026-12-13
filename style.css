@@ -81,7 +81,7 @@ legend{padding:0 .4rem;font-weight:500}
 footer{padding:2rem clamp(1rem,4vw,3rem) 5rem;color:var(--mute);font-size:.9rem}
 @media(max-width:800px){.noms{grid-template-columns:repeat(2,1fr);border-radius:20px}}
 @media(max-width:520px){.noms{grid-template-columns:1fr}}
-@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important;animation:none!important}}
+html[data-fx=off] *,html[data-fx=off] *::before{transition:none!important;animation:none!important}
 header{flex-wrap:wrap}
 .scale{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:.15rem}
 .scale button{background:none;border:0;color:var(--tx);font:600 .95rem var(--f2);min-width:2.2rem;height:2rem;border-radius:99px;cursor:pointer;transition:transform .2s,background .2s}
@@ -145,11 +145,9 @@ h2::before{content:"";flex:none;width:.5em;height:.5em;background:var(--acc);box
   .card .img img{transition:transform .5s cubic-bezier(.2,.8,.3,1)}
 }
 @keyframes cardBob{from{transform:scale(1.035) rotate(-.45deg)}to{transform:scale(1.06) rotate(.45deg)}}
-@media(prefers-reduced-motion:reduce){
-  .card,.card .img img{transition:none!important}
-  .card:hover,.card:focus-within{animation:none;transform:scale(1.02)}
-  .grid:hover .card:not(:hover):not(:focus-within){opacity:1;filter:none}
-}
+html[data-fx=off] .card,html[data-fx=off] .card .img img{transition:none!important}
+html[data-fx=off] .card:hover,html[data-fx=off] .card:focus-within{animation:none;transform:scale(1.02)}
+html[data-fx=off] .grid:hover .card:not(:hover):not(:focus-within){opacity:1;filter:none}
 input,textarea,fieldset{border-width:3px;border-radius:6px}
 #timer{border-radius:8px;border:3px solid var(--line);background:var(--bg2);box-shadow:0 5px 0 #000a}
 .nom .cov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.72);transition:transform .4s}
@@ -164,6 +162,7 @@ input,textarea,fieldset{border-width:3px;border-radius:6px}
 #load i{display:block;height:100%;width:30%;background:repeating-linear-gradient(90deg,#7cf03a 0 8px,#4fb81c 8px 10px);animation:ld 1.1s steps(8) infinite alternate}
 @keyframes ldin{from{opacity:0}}@keyframes ld{to{margin-left:70%}}
 header .sndbtn{margin-left:0;padding:.4rem .9rem;font-size:.85rem;box-shadow:0 3px 0 #000a}
+header #fx[aria-pressed=true],header #snd[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:5rem;transform:translate(-50%,20px);background:var(--acc);color:var(--ink);padding:.7rem 1.2rem;border-radius:6px;box-shadow:0 5px 0 #a87a00;opacity:0;pointer-events:none;transition:.25s;z-index:98}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .modal-open{overflow:hidden}
@@ -332,7 +331,7 @@ header{gap:.5rem .9rem}
 nav{gap:.2rem}
 nav a{padding:.45rem .75rem}
 header{padding-left:1rem;padding-right:1rem}
-.logo{font-size:1.4rem}
+.logo{font-size:clamp(1.05rem,1.6vw + .5rem,1.4rem)}
 
 html.snap{scroll-snap-type:y proximity}
 .npages{display:grid;gap:1.6rem}
@@ -368,6 +367,8 @@ header.tight nav{grid-area:nav;justify-self:stretch;justify-content:center;flex-
 @media(max-width:1020px){
  header{grid-template-columns:1fr auto;grid-template-areas:"logo set" "nav nav"}
  header .logo{grid-area:logo}.hset{grid-area:set}header nav{grid-area:nav}
+ .hset{gap:.35rem}
+ .scale button{min-width:2rem}
 }
 .limits{display:inline-block;margin-top:.9rem;padding:.6rem 1rem;border:3px solid var(--line);border-left:6px solid var(--acc);background:var(--bg2);border-radius:6px;color:var(--tx)!important;font-size:.95rem}
 .ncard.dis{opacity:.4;cursor:not-allowed}.ncard.dis input{cursor:not-allowed}
@@ -392,7 +393,7 @@ header.tight nav{grid-area:nav;justify-self:stretch;justify-content:center;flex-
 .rv{opacity:0}
 .rv.rv-in{animation:pxin .5s steps(5) both;animation-delay:var(--rd,0ms)}
 @keyframes pxin{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.rv{opacity:1}}
+html[data-fx=off] .rv{opacity:1}
 
 .btn,nav a,.pager button,.scale button,.logo,#timer{font-family:var(--f1)}
 
@@ -503,7 +504,7 @@ main>h2~h2{margin-top:2.2rem}
  .home-noms .nom .go{display:none}
 }
 @media(max-width:700px){
- header .logo{font-size:clamp(15px,4.6vw,1.15rem)}
+ header .logo{font-size:clamp(13px,4.4vw,1.15rem)}
  header .logo img{flex:0 0 auto}
  header .sndbtn{font-size:clamp(11px,3vw,.75rem);padding:.45rem .6rem}
  header nav{gap:.25rem}

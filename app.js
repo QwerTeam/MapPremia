@@ -74,29 +74,31 @@ let snd=true;try{snd=localStorage.getItem('mp-snd')!=='0'}catch(e){}
 let AC=null;
 const SFX={click:[[260,.05,'square',0],[180,.06,'square',.05]],tick:[[880,.025,'square',0]],pop:[[600,.05,'triangle',0],[900,.08,'triangle',.05]],ok:[[523,.1,'triangle',0],[659,.1,'triangle',.1],[784,.1,'triangle',.2],[1047,.25,'triangle',.3]],err:[[120,.25,'sawtooth',0]]};
 function synth(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime;for(const [f,d,w,s] of SFX[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(k==='tick'?.02:.07,t0+s);g.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(g);g.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.02)}}catch(e){}}
-const AUD={};
-for(const k of Object.keys(SFX)){try{const a=new Audio('sounds/'+k+'.ogg');a.preload='auto';a.addEventListener('error',()=>{AUD[k]=false});a.addEventListener('canplaythrough',()=>{AUD[k]=a},{once:true});a.load()}catch(e){AUD[k]=false}}
-export function sfx(k){if(!snd)return;const a=AUD[k];if(a){try{const c=a.cloneNode();c.volume=k==='tick'?.3:.7;const p=c.play();if(p&&p.catch)p.catch(()=>synth(k));return}catch(e){}}synth(k)}
+export function sfx(k){if(!snd)return;synth(k)}
 
 let sc=100;try{sc=+localStorage.getItem('mlay-scale')||100}catch(e){}
-function fitHeader(){const h=document.querySelector('header');if(!h)return;h.classList.remove('tight');if(matchMedia('(min-width:701px)').matches&&h.scrollWidth>h.clientWidth+1)h.classList.add('tight')}
+function fitHeader(){const h=document.querySelector('header');if(!h)return;const sp=h.querySelector('.logo span');h.classList.remove('tight');if(matchMedia('(min-width:701px)').matches&&(h.scrollWidth>h.clientWidth+1||(sp&&sp.scrollWidth>sp.clientWidth+1)))h.classList.add('tight')}
 function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.style.fontSize=sc+'%';document.documentElement.dataset.scale=sc;
   const l=$('#sv');if(l)l.textContent=sc+'%';try{localStorage.setItem('mlay-scale',sc)}catch(e){}fitHeader()}
 setScale(sc);
+let FX=true;try{FX=localStorage.getItem('mp-fx')!=='0'}catch(e){}
+function applyFx(){document.documentElement.dataset.fx=FX?'on':'off';const b=$('#fx');if(b){const w=innerWidth;b.textContent=w<=460?'FX':(w<=1020?'Эффекты':'Анимации');b.setAttribute('aria-pressed',FX?'true':'false');b.title=FX?'Анимации и эффекты включены':'Анимации и эффекты выключены'}}
+applyFx();
 
 const links=[['index.html','Главная','home'],['nominations.html','Номинации','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
 const cur=page==='nomination'?'nominations':page;
 document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
-<div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
+<div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="fx" title="Анимации и эффекты" aria-pressed="true"></button><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
-addEventListener('resize',()=>requestAnimationFrame(fitHeader));
+addEventListener('resize',()=>requestAnimationFrame(()=>{fitHeader();lbl();applyFx()}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHeader());
-const sb=$('#snd'),lbl=()=>sb.textContent=snd?'Звук: вкл':'Звук: выкл';lbl();
+const sb=$('#snd'),lbl=()=>{sb.textContent='Звук';sb.setAttribute('aria-pressed',snd?'true':'false');sb.title=snd?'Звук включён':'Звук выключен'};lbl();
 sb.onclick=()=>{snd=!snd;try{localStorage.setItem('mp-snd',snd?'1':'0')}catch(e){}lbl();sfx('pop')};
+applyFx();
+$('#fx').onclick=()=>{FX=!FX;try{localStorage.setItem('mp-fx',FX?'1':'0')}catch(e){}applyFx();if(FX)initEmbers();sfx('pop')};
 let lastH=null;
 document.addEventListener('click',e=>{const t=e.target.closest('a,button,label');if(t&&t.id!=='snd')sfx(t.classList.contains('sh')?'pop':'click')},true);
 document.addEventListener('mouseover',e=>{const t=e.target.closest('.nom,.card,nav a,.btn');if(t&&t!==lastH)sfx('tick');lastH=t});
-const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PXC=['#ffc83d','#fff3b0','#ffe14d','#d9921a','#ffffff'];
 let cv,cx,parts=[],raf=0,lastT=0;const MAXP=matchMedia('(max-width:700px)').matches?160:400;
 const MOB=matchMedia('(max-width:700px)').matches;
@@ -120,7 +122,7 @@ const loop=t=>{
 const add=p=>{if(parts.length>MAXP)return;parts.push(p);if(!raf){lastT=performance.now();raf=requestAnimationFrame(loop)}};
 const pick=()=>PXC[Math.random()*PXC.length|0];
 const burst=(x,y,n=16,spread=90)=>{
-  if(REDUCE)return;ensureCv();
+  if(!FX)return;ensureCv();
   if(MOB)n=Math.ceil(n*.6);
   for(let i=0;i<n;i++){
     const a=Math.random()*Math.PI*2,v=spread*(3+Math.random()*4),l=.45+Math.random()*.4;
@@ -128,14 +130,14 @@ const burst=(x,y,n=16,spread=90)=>{
   }
 };
 const ring=(x,y,n=14,r=10,v=200)=>{
-  if(REDUCE)return;ensureCv();if(MOB)n=10;
+  if(!FX)return;ensureCv();if(MOB)n=10;
   for(let i=0;i<n;i++){
     const a=i/n*Math.PI*2,l=.4+Math.random()*.12;
     add({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:0,s:4,c:pick(),life:l,max:l});
   }
 };
 const confetti=(n=46)=>{
-  if(REDUCE)return;ensureCv();if(MOB)n=Math.ceil(n*.5);
+  if(!FX)return;ensureCv();if(MOB)n=Math.ceil(n*.5);
   const cxm=innerWidth/2,cym=innerHeight*.42;
   for(let i=0;i<n;i++){
     const x=Math.random()*innerWidth,y=Math.random()*innerHeight,l=.7+Math.random()*.6;
@@ -149,11 +151,13 @@ const stamp=text=>{
   burst(innerWidth/2,innerHeight*.42,26,110);confetti(46);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('.btn,.pager button,.ncard');if(b&&!b.disabled){burst(e.clientX,e.clientY,8,40);ring(e.clientX,e.clientY)}});
-if(!REDUCE){
+function initEmbers(){
+  if(!FX||document.querySelector('.embers'))return;
   const em=document.createElement('div');em.className='embers';em.setAttribute('aria-hidden','true');
   em.innerHTML=Array.from({length:innerWidth>800?18:6},()=>{const z=[4,6,8][Math.random()*3|0];return `<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*14}s;--dx:${Math.round(Math.random()*80-40)}px;background:${PXC[Math.random()*3|0]}"></i>`}).join('');
   document.body.appendChild(em);
 }
+initEmbers();
 const ask=(title,text,ok='Да',no='Отмена')=>new Promise(done=>{
   const m=document.createElement('div');m.className='mdl';
   m.innerHTML=`<div class="acard" role="dialog" aria-modal="true"><b>${esc(title)}</b><p>${esc(text)}</p><div class="bar"><button class="btn" id="ay" type="button">${esc(ok)}</button><button class="btn ghost" id="an" type="button">${esc(no)}</button></div></div>`;
@@ -426,7 +430,7 @@ if(page==='home'){
   $('#stats').innerHTML=items.map(([v,l])=>`<div><b data-v="${v}">0</b><span>${l}</span></div>`).join('');
   const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
   const hn=$('#homeNoms');if(hn)hn.innerHTML=noms.slice(0,6).map(n=>nomTile(n,ent)).join('');
-  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const still=!FX;
   const io=new IntersectionObserver(es=>es.forEach(x=>{
     if(!x.isIntersecting)return;io.unobserve(x.target);
     const el=x.target,to=+el.dataset.v,t0=performance.now();
@@ -436,7 +440,7 @@ if(page==='home'){
   document.querySelectorAll('[data-v]').forEach(e=>io.observe(e));
 }
 
-if(!REDUCE){
+if(FX){
   const rio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){rio.unobserve(x.target);x.target.classList.add('rv-in')}}),{threshold:.12});
   document.querySelectorAll('.npage,.card,.panel,.stats>div,.ahero').forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--rd',(i%6)*60+'ms');rio.observe(el)});
 }
