@@ -74,7 +74,7 @@ setScale(sc);
 
 const links=[['index.html','Главная','home'],['nominations.html','Номинации','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
 const cur=page==='nomination'?'nominations':page;
-document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html">МапПремия</a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
+document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
 <div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
 const sb=$('#snd'),lbl=()=>sb.textContent=snd?'Звук: вкл':'Звук: выкл';lbl();
@@ -254,9 +254,14 @@ if(page==='nomination'){
       m.innerHTML=`<div class="entry-carousel" role="dialog" aria-modal="true" aria-label="Карточка карты ${esc(e.name)}"><button class="entry-close" type="button" aria-label="Закрыть">×</button><div class="entry-media">${media}${count>1?`<button class="entry-arrow prev" type="button" data-shot-prev aria-label="Предыдущий скриншот">←</button><button class="entry-arrow next" type="button" data-shot-next aria-label="Следующий скриншот">→</button><div class="entry-shot-count" aria-live="polite">${si+1} / ${count}</div>`:''}${dots}</div><div class="entry-info"><span class="entry-kicker">${esc(n.t)}</span><h3 class="entry-name" title="${esc(e.name)}">${esc(e.name)}</h3><span class="entry-author">Автор: ${esc(e.author||'не указан')}</span>${e.desc?`<p class="entry-desc">${esc(e.desc)}</p>`:''}<div class="entry-nav">${list.length>1?`<button class="btn ghost entry-step" type="button" data-entry-prev aria-label="Предыдущая карта">← Карта</button><button class="btn ghost entry-step" type="button" data-entry-next aria-label="Следующая карта">Карта →</button>`:''}<span class="entry-pos">${ei+1} / ${list.length}</span></div><div class="entry-actions"><button class="btn ghost entry-share" type="button">Поделиться</button><a class="btn entry-link" href="${safeUrl(e.link)}" target="_blank" rel="noopener noreferrer">Перейти к карте ↗</a></div></div></div>`;
       m.querySelectorAll('.entry-slide').forEach((sl,j)=>{const u=shots[j];if(u)sl.style.backgroundImage='url("'+String(u).replace(/"/g,'%22')+'")'});
       const x=m.querySelector('.entry-close');if(x&&!m.contains(document.activeElement))x.focus({preventScroll:true});
-      syncHash();preload();
+      syncHash();preload();syncCard();
     };
     const goEntry=d=>{if(list.length<2)return;ei=(ei+d+list.length)%list.length;si=0;render()};
+    const syncCard=()=>{
+      document.querySelectorAll('#grid .card.hl').forEach(c=>c.classList.remove('hl'));
+      const card=document.getElementById('e-'+hid(list[ei].id));
+      if(card)card.classList.add('hl');
+    };
     const share=async()=>{
       const e=list[ei],url=location.origin+location.pathname+'?id='+encodeURIComponent(n.id)+'#e-'+hid(e.id),text='Смотри «'+e.name+'» в номинации «'+n.t+'» — МапПремия';
       try{if(navigator.share){await navigator.share({title:'МапПремия',text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
@@ -264,6 +269,7 @@ if(page==='nomination'){
     };
     const cleanup=()=>{
       m.remove();document.removeEventListener('keydown',kd);removeEventListener('popstate',onPop);document.body.classList.remove('modal-open');
+      document.querySelectorAll('#grid .card.hl').forEach(c=>c.classList.remove('hl'));
       try{opener&&opener.focus&&opener.focus({preventScroll:true})}catch(err){}
     };
     const close=fromPop=>{
