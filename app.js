@@ -49,15 +49,29 @@ export const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
 export const STAGES=[[1,'Отбор карт'],[2,'Финалисты'],[3,'Голосование аудитории'],[4,'Итоги и победители']];
 const imgOk=u=>/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(u||'');
 const safeUrl=u=>/^https?:\/\//i.test(u)?esc(u):'#';
+const normShot=u=>{
+  let v=String(u||'').trim();
+  const gd=v.match(/^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/i);
+  if(gd)return 'https://drive.google.com/uc?export=view&id='+gd[1];
+  const im=v.match(/^https?:\/\/(?:www\.|m\.)?imgur\.com\/(?!a\/|gallery\/|t\/)([A-Za-z0-9]{5,})(?:[?#].*)?$/i);
+  if(im)return 'https://i.imgur.com/'+im[1]+'.jpg';
+  if(/^https?:\/\/[^/]*dropbox\.com\//i.test(v))v=v.replace(/([?&])dl=0(?:&|$)/,'$1raw=1');
+  return v;
+};
+export const shotList=t=>{
+  const out=[];
+  String(t||'').split(/[\s,;]+/).map(normShot).forEach(u=>{
+    if(/^https?:\/\/.+/i.test(u)&&!/youtu\.?be|youtube/i.test(u)&&!/\.(mp4|webm|mov)(\?|#|$)/i.test(u)&&!out.includes(u))out.push(u);
+  });
+  return out.slice(0,12);
+};
 export const entryImgs=e=>{
   const list=[];
   const add=u=>{const v=String(u||'').trim();if(imgOk(v)&&!list.includes(v))list.push(v)};
   if(Array.isArray(e&&e.imgs))(e.imgs||[]).forEach(add);
   else if(typeof(e&&e.imgs)==='string')String(e.imgs).split(/[\s,]+/).forEach(add);
   add(e&&e.img);
-  if(e&&typeof e.media==='string')String(e.media).split(/[\s,;]+/).forEach(u=>{
-    if(/^https?:\/\/.+/i.test(u)&&!/youtu\.?be|youtube/i.test(u)&&!/\.(mp4|webm|mov)(\?|#|$)/i.test(u))add(u);
-  });
+  if(e&&typeof e.media==='string')shotList(e.media).forEach(add);
   return list;
 };
 const mergeNoms=live=>{
@@ -99,21 +113,17 @@ function fitHeader(){const h=document.querySelector('header');if(!h)return;const
 function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.style.fontSize=sc+'%';document.documentElement.dataset.scale=sc;
   const l=$('#sv');if(l)l.textContent=sc+'%';try{localStorage.setItem('mlay-scale',sc)}catch(e){}fitHeader()}
 setScale(sc);
-let FX=true;try{FX=localStorage.getItem('mp-fx')!=='0'}catch(e){}
-function applyFx(){document.documentElement.dataset.fx=FX?'on':'off';const b=$('#fx');if(b){const w=innerWidth;b.textContent=w<=460?'FX':(w<=1020?'Эффекты':'Анимации');b.setAttribute('aria-pressed',FX?'true':'false');b.title=FX?'Анимации и эффекты включены':'Анимации и эффекты выключены'}}
-applyFx();
+const FX=true;
 
 const links=[['index.html','Главная','home'],['nominations.html','Номинации','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
 const cur=page==='nomination'?'nominations':page;
 document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
-<div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="fx" title="Анимации и эффекты" aria-pressed="true"></button><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
+<div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
-addEventListener('resize',()=>requestAnimationFrame(()=>{fitHeader();lbl();applyFx()}));
+addEventListener('resize',()=>requestAnimationFrame(()=>{fitHeader();lbl()}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHeader());
 const sb=$('#snd'),lbl=()=>{sb.textContent='Звук';sb.setAttribute('aria-pressed',snd?'true':'false');sb.title=snd?'Звук включён':'Звук выключен'};lbl();
 sb.onclick=()=>{snd=!snd;try{localStorage.setItem('mp-snd',snd?'1':'0')}catch(e){}lbl();sfx('pop')};
-applyFx();
-$('#fx').onclick=()=>{FX=!FX;try{localStorage.setItem('mp-fx',FX?'1':'0')}catch(e){}applyFx();if(FX)initEmbers();sfx('pop')};
 let lastH=null;
 document.addEventListener('click',e=>{const t=e.target.closest('a,button,label');if(t&&t.id!=='snd')sfx(t.classList.contains('sh')?'pop':'click')},true);
 document.addEventListener('mouseover',e=>{const t=e.target.closest('.nom,.card,nav a,.btn');if(t&&t!==lastH)sfx('tick');lastH=t});
@@ -212,7 +222,7 @@ if(page==='nominations'){
   const perNow=()=>innerWidth>800?3:innerWidth>520?2:1;
   const tile=n=>nomTile(n,ent);
   const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
-  const intro=$('#nomIntro');if(intro)intro.textContent=`${noms0.length} ${plural(noms0.length,['номинация','номинации','номинаций'])} · ${ent.length} ${plural(ent.length,['карта','карты','карт'])} уже в борьбе. Выбери номинацию и посмотри участников.`;
+  const intro=$('#nomIntro');if(intro)intro.textContent=`${noms0.length} ${plural(noms0.length,['номинация','номинации','номинаций'])} · ${ent.length} ${plural(ent.length,['карта','карты','карт'])}. Выбери номинацию и посмотри участников.`;
   let cur=noms0,lastPer=perNow(),io;
   const draw=noms=>{
     cur=noms;const per=perNow(),pages=[];
@@ -263,13 +273,13 @@ if(page==='nomination'){
   const draw=()=>{
     const cnt=st==='closed'&&res&&res.counts?res.counts:null;
     const top=cnt?Math.max(0,...list.map(e=>cnt[e.id]||0)):0;
-    $('#vbar').innerHTML='<b>'+MSG[st]+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
+    $('#vbar').innerHTML=st==='idle'?'':'<b>'+MSG[st]+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
     const vin=$('#vin');if(vin)vin.onclick=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(()=>{});
     const vbtn=e=>{if(st==='open'){if(my===e.id)return '<button class="btn ghost" disabled>Твой голос</button>';return `<button class="btn vt" data-id="${esc(e.id)}">${my?'Отдать голос сюда':'Голосовать'}</button>`}
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
     curList=arr;
-    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview" type="button" data-index="${i}" aria-label="Открыть "${esc(e.name)}"">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="preview-badge">Смотреть${pics.length>1?' · '+pics.length+' фото':''}</span></button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<a class="btn ghost" href="${safeUrl(e.link)}" target="_blank" rel="noopener">Minecraft Inside</a><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
+    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview" type="button" data-index="${i}" aria-label="Открыть "${esc(e.name)}"">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
     $('#grid').classList.remove('has-hover');
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
@@ -400,6 +410,7 @@ if(page==='nomination'){
   });
   gridEl.addEventListener('click',async e=>{
     const preview=e.target.closest('.preview');if(preview){openCarousel(+preview.dataset.index);return}
+    const view=e.target.closest('[data-view]');if(view){openCarousel(+view.dataset.view);return}
     const v=e.target.closest('.vt');
     if(v){
       if(!ready)return;
@@ -446,6 +457,9 @@ if(page==='apply'){
     if(!v){lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';return}
     const ok=okHost(v);lh.className='hint '+(ok?'ok':'bad');lh.textContent=ok?'Ссылка подходит':'Нужна ссылка на карту на minecraft-inside.ru'});
   const dI=form.elements.desc,dc=$('#dc');dI.addEventListener('input',()=>dc.textContent=dI.value.length+' / 2000');
+  const mI=form.elements.media,mPrev=$('#mprev');
+  const updMedia=()=>{const l=shotList(mI.value);mPrev.innerHTML=l.length?l.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad')"></a>`).join(''):''};
+  mI.addEventListener('input',updMedia);
   if(!ready)ab.innerHTML='<div class="panel auth"><p>Приём заявок ещё не подключён.</p></div>';
   else AU.onAuthStateChanged(auth,u=>{
     form.hidden=!u||!done.hidden;
@@ -467,7 +481,7 @@ if(page==='apply'){
     for(let i=1;i<=5&&!ok;i++){const r=FS.doc(db,'applications',u.uid+'_'+i);
       try{if((await FS.getDoc(r)).exists())continue}catch(err){}
       try{await FS.setDoc(r,data);ok=true}catch(err){}}
-    if(ok){sfx('ok');stamp('Заявка отправлена!');f.reset();upd();dc.textContent='0 / 2000';lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';f.hidden=true;done.hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+    if(ok){sfx('ok');stamp('Заявка отправлена!');f.reset();upd();dc.textContent='0 / 2000';updMedia();lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';f.hidden=true;done.hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
     else sfx('err'),msg('Не удалось отправить заявку. Возможно, ты уже подал максимум (5 заявок с одного аккаунта).');
     b.disabled=false;b.textContent='Отправить заявку';
   });
