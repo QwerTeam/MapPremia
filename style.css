@@ -43,6 +43,13 @@ h2{font-size:clamp(1.8rem,5vw,3.2rem);margin:3rem 0 1.5rem}
 .lead{max-width:64ch;color:var(--mute);margin:.4rem 0 0}
 .home-noms{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));margin-top:1.2rem}
 .home-noms .nom{min-height:clamp(150px,20vw,230px);border-radius:14px;border:2px solid var(--line)}
+@media(min-width:701px){
+ .home-noms .nom{container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:.35rem;padding:1.25rem 1rem 1rem;min-height:0}
+ .home-noms .nom .ico{width:clamp(64px,7vw,104px);height:clamp(64px,7vw,104px);margin:.1rem auto .35rem;flex:0 0 auto}
+ .home-noms .nom h3{width:100%;margin:0;min-height:4.5em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(.84rem,1.7vw,1.45rem);font-size:clamp(.84rem,3.4cqi + .35rem,1.45rem);line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
+ .home-noms .nom .ndesc{width:100%;max-width:none;margin:0;height:3.96em;font-size:clamp(.75rem,2cqi + .35rem,.95rem);line-height:1.32;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+ .home-noms .nom small{margin-top:auto;white-space:nowrap;font-size:clamp(.68rem,1.6cqi + .3rem,.82rem);line-height:1.2}
+}
 .nom .ndesc{margin:.5rem 0 0;font-size:.9rem;line-height:1.35;opacity:.78;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:46ch}
 .nom.hascov .ndesc{color:#fff;text-shadow:0 2px 0 #000a}
 .more{margin:1.4rem 0 0}
@@ -487,7 +494,7 @@ main>h2~h2{margin-top:2.2rem}
  .home-noms{grid-template-columns:1fr}
  .home-noms .nom{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:1rem;text-align:left;min-height:0;padding:.85rem 1rem;border-radius:12px}
  .home-noms .nom .ico{grid-row:1/3;width:64px;height:64px;margin:0}
- .home-noms .nom h3{font-size:1.05rem;align-self:end;margin:0;text-align:left}
+ .home-noms .nom h3{font-size:1.05rem;align-self:end;margin:0;text-align:left;line-height:1.25}
  .home-noms .nom small{align-self:start;margin-top:.2rem;font-size:.8rem}
  .home-noms .nom .go{display:none}
 }
