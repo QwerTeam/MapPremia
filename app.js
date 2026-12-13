@@ -79,8 +79,9 @@ for(const k of Object.keys(SFX)){try{const a=new Audio('sounds/'+k+'.ogg');a.pre
 export function sfx(k){if(!snd)return;const a=AUD[k];if(a){try{const c=a.cloneNode();c.volume=k==='tick'?.3:.7;const p=c.play();if(p&&p.catch)p.catch(()=>synth(k));return}catch(e){}}synth(k)}
 
 let sc=100;try{sc=+localStorage.getItem('mlay-scale')||100}catch(e){}
-function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.style.fontSize=sc+'%';
-  const l=$('#sv');if(l)l.textContent=sc+'%';try{localStorage.setItem('mlay-scale',sc)}catch(e){}}
+function fitHeader(){const h=document.querySelector('header');if(!h)return;h.classList.remove('tight');if(matchMedia('(min-width:701px)').matches&&h.scrollWidth>h.clientWidth+1)h.classList.add('tight')}
+function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.style.fontSize=sc+'%';document.documentElement.dataset.scale=sc;
+  const l=$('#sv');if(l)l.textContent=sc+'%';try{localStorage.setItem('mlay-scale',sc)}catch(e){}fitHeader()}
 setScale(sc);
 
 const links=[['index.html','Главная','home'],['nominations.html','Номинации','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
@@ -88,6 +89,8 @@ const cur=page==='nomination'?'nominations':page;
 document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
 <div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
+addEventListener('resize',()=>requestAnimationFrame(fitHeader));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHeader());
 const sb=$('#snd'),lbl=()=>sb.textContent=snd?'Звук: вкл':'Звук: выкл';lbl();
 sb.onclick=()=>{snd=!snd;try{localStorage.setItem('mp-snd',snd?'1':'0')}catch(e){}lbl();sfx('pop')};
 let lastH=null;
