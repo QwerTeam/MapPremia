@@ -34,9 +34,9 @@ export const plural=(n,forms)=>{const a=Math.abs(n)%100,b=a%10;return forms[(a>1
 const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">→</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
 const stageInfo=()=>{
   const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
-  const acceptEnd=dt('2026-12-15')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-08');
-  if(now<acceptEnd){const d=Math.max(0,Math.ceil((acceptEnd-now)/day));return{label:'Приём заявок',hint:d>0?`до 15 декабря · осталось ${d} ${plural(d,['день','дня','дней'])}`:'последний день',cls:'open'}}
-  if(now<stageEnd)return{label:'Этап 1 · отбор экспертов',hint:'16–31 декабря',cls:'work'};
+  const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-08');
+  if(now<acceptEnd){const d=Math.max(0,Math.ceil((acceptEnd-now)/day));return{label:'Приём заявок',hint:d>0?`до 20 декабря · осталось ${d} ${plural(d,['день','дня','дней'])}`:'последний день',cls:'open'}}
+  if(now<stageEnd)return{label:'Этап 1 · отбор экспертов',hint:'21–31 декабря',cls:'work'};
   if(now<voteEnd)return{label:'Голосование аудитории',hint:'1–7 января',cls:'vote'};
   if(now<results+day)return{label:'Подведение итогов',hint:'8 января',cls:'work'};
   return{label:'Итоги подведены',hint:'спасибо всем участникам',cls:'done'};
@@ -225,6 +225,12 @@ if(page==='nomination'){
   $('#nhead').style.setProperty('--c',n.c);$('#grid').style.setProperty('--c',n.c);
   const ic=iconOf(n);
   $('#nhead').innerHTML=`<div class="nbox">${ic?`<img class="nico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p></div></div>`;
+  $('#nhead').insertAdjacentHTML('beforebegin',`<nav class="ntabs" aria-label="Все номинации">${noms.map(x=>`<a href="nomination.html?id=${encodeURIComponent(x.id)}"${x.id===n.id?' class="on" aria-current="page"':''}>${esc(x.t)}</a>`).join('')}</nav>`);
+  const tabBox=$('.ntabs'),tabOn=tabBox&&tabBox.querySelector('.on');
+  const centerTabs=()=>{if(tabBox&&tabOn)tabBox.scrollLeft=Math.max(0,tabOn.offsetLeft-(tabBox.clientWidth-tabOn.offsetWidth)/2)};
+  centerTabs();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(centerTabs);
+  addEventListener('resize',centerTabs);
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
   $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
   let st='idle',my=null,u=null,res=null,first=true,curList=[];
