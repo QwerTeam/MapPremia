@@ -271,6 +271,7 @@ if(page==='nomination'){
     curList=arr;
     $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview" type="button" data-index="${i}" aria-label="Открыть "${esc(e.name)}"">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<span class="preview-badge">Смотреть${pics.length>1?' · '+pics.length+' фото':''}</span></button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<a class="btn ghost" href="${safeUrl(e.link)}" target="_blank" rel="noopener">Minecraft Inside</a><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
+    $('#grid').classList.remove('has-hover');
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
     first=false;
   };
@@ -367,6 +368,8 @@ if(page==='nomination'){
     });
     m.addEventListener('touchstart',ts,{passive:true});
     m.addEventListener('touchend',te,{passive:true});
+    $('#grid').querySelectorAll('.card.fx-hover').forEach(x=>x.classList.remove('fx-hover'));
+    $('#grid').classList.remove('has-hover');
     document.body.classList.add('modal-open');document.body.appendChild(m);
     try{
       if(location.hash.startsWith('#e-')){history.replaceState({mpBase:1},'',urlFor());hist=false}
@@ -379,7 +382,23 @@ if(page==='nomination'){
     const i=curList.findIndex(x=>'#e-'+hid(x.id)===location.hash);
     if(i>=0)openCarousel(i);
   };
-  $('#grid').addEventListener('click',async e=>{
+  const gridEl=$('#grid');
+  gridEl.addEventListener('pointerover',e=>{
+    if(e.pointerType==='touch')return;
+    const c=e.target.closest('.card');if(!c)return;
+    if(!c.classList.contains('fx-hover')){
+      gridEl.querySelectorAll('.card.fx-hover').forEach(x=>x.classList.remove('fx-hover'));
+      c.classList.add('fx-hover');
+    }
+    gridEl.classList.add('has-hover');
+  });
+  gridEl.addEventListener('pointerout',e=>{
+    const c=e.target.closest('.card');if(!c)return;
+    if(e.relatedTarget&&c.contains(e.relatedTarget))return;
+    c.classList.remove('fx-hover');
+    if(!gridEl.querySelector('.card.fx-hover'))gridEl.classList.remove('has-hover');
+  });
+  gridEl.addEventListener('click',async e=>{
     const preview=e.target.closest('.preview');if(preview){openCarousel(+preview.dataset.index);return}
     const v=e.target.closest('.vt');
     if(v){
