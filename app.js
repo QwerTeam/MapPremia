@@ -1,9 +1,9 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=20';
+import {ready,db,auth,FS,AU} from './fb.js?v=40';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
  {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
  {id:'story',t:'Лучшая сюжетная карта',d:'Карта с историей, которую хочется дойти до конца: сюжет, персонажи и повороты, которые запоминаются.',c:'#5bc8ff'},
- {id:'sound',t:'Карта с лучшими звуками',d:'Карта, которую приятно слушать: озвучка, музыка и звуки, которые работают на атмосферу. На карте должен быть хотя бы один уникальный звук.',c:'#ffc83d'},
+ {id:'sound',t:'Карта с лучшей музыкой и звуками',d:'Карта, которую приятно слушать: озвучка, музыка и звуки, которые работают на атмосферу. На карте должен быть хотя бы один уникальный звук.',c:'#ffc83d'},
  {id:'mode',t:'Лучший режим',d:'Лучший игровой режим: понятные правила, азарт и желание сыграть ещё раз.',c:'#ff7ac8'},
  {id:'multi',t:'Лучший мультиплеер режим',d:'Лучший режим для игры с друзьями: кооператив, командные и соревновательные схватки.',c:'#6c8cff'},
  {id:'collab',t:'Лучшая коллаба',d:'Карта, сделанная командой авторов. Побеждает коллаба, где все части сошлись в одно целое.',c:'#ff9f43'},
@@ -30,20 +30,88 @@ export const ICONS={
  vanilla:'data:image/png;base64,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'
 };
 export const iconOf=n=>imgOk(n.img)?n.img:(ICONS[n.id]||'');
+export const plural=(n,forms)=>{const a=Math.abs(n)%100,b=a%10;return forms[(a>10&&a<20)?2:b===1?0:b>=2&&b<=4?1:2]};
+const ar=(dir='r')=>`<svg class="aar ${dir}" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg>`;
+const arExt=`<svg class="aar ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>`;
+const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
+const stageInfo=()=>{
+  const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
+  const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-08');
+  if(now<acceptEnd){const d=Math.max(0,Math.ceil((acceptEnd-now)/day));return{label:'Приём заявок',hint:d>0?`до 20 декабря · осталось ${d} ${plural(d,['день','дня','дней'])}`:'последний день',cls:'open'}}
+  if(now<stageEnd)return{label:'Этап 1 · отбор экспертов',hint:'21-31 декабря',cls:'work'};
+  if(now<voteEnd)return{label:'Голосование аудитории',hint:'1-7 января',cls:'vote'};
+  if(now<results+day)return{label:'Подведение итогов',hint:'8 января',cls:'work'};
+  return{label:'Итоги подведены',hint:'спасибо всем участникам',cls:'done'};
+};
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const ytId=u=>{try{const x=new URL(String(u||'').trim());if(!/^https?:$/.test(x.protocol))return'';const h=x.hostname.replace(/^(www\.|m\.|music\.)/,'');let id='';if(h==='youtu.be')id=x.pathname.slice(1).split('/')[0];else if(h==='youtube.com'||h==='youtube-nocookie.com'){if(x.pathname==='/watch')id=x.searchParams.get('v')||'';else{const m=x.pathname.match(/^\/(shorts|live|embed|v)\/([^/?]+)/);if(m)id=m[2]}}return/^[A-Za-z0-9_-]{11}$/.test(id)?id:''}catch(e){return''}};
 export const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
 export const STAGES=[[1,'Отбор карт'],[2,'Финалисты'],[3,'Голосование аудитории'],[4,'Итоги и победители']];
 const imgOk=u=>/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(u||'');
 const safeUrl=u=>/^https?:\/\//i.test(u)?esc(u):'#';
+const normShot=u=>{
+  let v=String(u||'').trim();
+  const gd=v.match(/^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/i);
+  if(gd)return 'https://drive.google.com/uc?export=view&id='+gd[1];
+  const im=v.match(/^https?:\/\/(?:www\.|m\.)?imgur\.com\/(?!a\/|gallery\/|t\/)([A-Za-z0-9]{5,})(?:[?#].*)?$/i);
+  if(im)return 'https://i.imgur.com/'+im[1]+'.jpg';
+  if(/^https?:\/\/[^/]*dropbox\.com\//i.test(v))v=v.replace(/([?&])dl=0(?:&|$)/,'$1raw=1');
+  return v;
+};
+export const shotList=t=>{
+  const out=[];
+  String(t||'').split(/[\s,;]+/).map(normShot).forEach(u=>{
+    if(/^https?:\/\/.+/i.test(u)&&!/youtu\.?be|youtube/i.test(u)&&!/\.(mp4|webm|mov)(\?|#|$)/i.test(u)&&!out.includes(u))out.push(u);
+  });
+  return out.slice(0,12);
+};
+export const entryImgs=e=>{
+  const list=[];
+  const add=u=>{const v=String(u||'').trim();if(imgOk(v)&&!list.includes(v))list.push(v)};
+  if(Array.isArray(e&&e.imgs))(e.imgs||[]).forEach(add);
+  else if(typeof(e&&e.imgs)==='string')String(e.imgs).split(/[\s,]+/).forEach(add);
+  add(e&&e.img);
+  if(e&&typeof e.media==='string')shotList(e.media).forEach(add);
+  return list;
+};
+const mergeNoms=live=>{
+  const byId=new Map(DEFAULT.map(n=>[n.id,{...n}]));
+  live.forEach(n=>{
+    const base=byId.get(n.id)||{};
+    byId.set(n.id,{...base,...n,t:n.t??base.t??n.id,d:n.d??base.d??'',c:n.c??base.c??'#fff'});
+  });
+  const rank=id=>DEFAULT.findIndex(n=>n.id===id);
+  return [...byId.values()].sort((a,b)=>{
+    const ra=rank(a.id),rb=rank(b.id);
+    if(ra!==rb)return (ra<0?1e6:ra)-(rb<0?1e6:rb);
+    return (Number(a.order)||1e6)-(Number(b.order)||1e6)||String(a.t||'').localeCompare(String(b.t||''),'ru');
+  });
+};
 export async function getNoms(){
-  if(!ready)return DEFAULT;
-  try{const s=await FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')));
-    const l=s.docs.map(d=>({id:d.id,...d.data()}));return l.length?l:DEFAULT}catch(e){return DEFAULT}
+  let live=[];
+  if(ready)try{
+    const s=await FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')));
+    live=s.docs.map(d=>({id:d.id,...d.data()}));
+  }catch(e){}
+  return mergeNoms(live);
+}
+let SHOTS=null;
+async function getShots(){
+  if(SHOTS)return SHOTS;
+  SHOTS={};
+  try{const r=await fetch('shots.json?v=40');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
+  return SHOTS;
 }
 async function getEntries(){
   if(!ready)return[];
-  try{return (await FS.getDocs(FS.collection(db,'entries'))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){return[]}
+  try{
+    const [snap,shots]=await Promise.all([FS.getDocs(FS.collection(db,'entries')),getShots()]);
+    return snap.docs.map(d=>{
+      const e={id:d.id,...d.data()},sh=shots[e.id];
+      if(Array.isArray(sh)&&sh.length)e.imgs=[...new Set([...entryImgs(e),...sh.map(u=>{try{return new URL(u,location.href).href}catch(x){return u}})])];
+      return e;
+    });
+  }catch(e){return[]}
 }
 const $=s=>document.querySelector(s);
 const page=document.body.dataset.page;
@@ -52,26 +120,27 @@ let snd=true;try{snd=localStorage.getItem('mp-snd')!=='0'}catch(e){}
 let AC=null;
 const SFX={click:[[260,.05,'square',0],[180,.06,'square',.05]],tick:[[880,.025,'square',0]],pop:[[600,.05,'triangle',0],[900,.08,'triangle',.05]],ok:[[523,.1,'triangle',0],[659,.1,'triangle',.1],[784,.1,'triangle',.2],[1047,.25,'triangle',.3]],err:[[120,.25,'sawtooth',0]]};
 function synth(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime;for(const [f,d,w,s] of SFX[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(k==='tick'?.02:.07,t0+s);g.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(g);g.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.02)}}catch(e){}}
-const AUD={};
-for(const k of Object.keys(SFX)){try{const a=new Audio('sounds/'+k+'.ogg');a.preload='auto';a.addEventListener('error',()=>{AUD[k]=false});a.addEventListener('canplaythrough',()=>{AUD[k]=a},{once:true});a.load()}catch(e){AUD[k]=false}}
-export function sfx(k){if(!snd)return;const a=AUD[k];if(a){try{const c=a.cloneNode();c.volume=k==='tick'?.3:.7;const p=c.play();if(p&&p.catch)p.catch(()=>synth(k));return}catch(e){}}synth(k)}
+export function sfx(k){if(!snd)return;synth(k)}
 
 let sc=100;try{sc=+localStorage.getItem('mlay-scale')||100}catch(e){}
-function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.style.fontSize=sc+'%';
-  const l=$('#sv');if(l)l.textContent=sc+'%';try{localStorage.setItem('mlay-scale',sc)}catch(e){}}
+function fitHeader(){const h=document.querySelector('header');if(!h)return;const sp=h.querySelector('.logo span');h.classList.remove('tight');if(matchMedia('(min-width:701px)').matches&&(h.scrollWidth>h.clientWidth+1||(sp&&sp.scrollWidth>sp.clientWidth+1)))h.classList.add('tight')}
+function setScale(v){sc=Math.min(130,Math.max(80,v));document.documentElement.style.fontSize=sc+'%';document.documentElement.dataset.scale=sc;
+  const l=$('#sv');if(l)l.textContent=sc+'%';try{localStorage.setItem('mlay-scale',sc)}catch(e){}fitHeader()}
 setScale(sc);
+const FX=true;
 
 const links=[['index.html','Главная','home'],['nominations.html','Номинации','nominations'],['replays.html','Реплеи','replays'],['apply.html','Подать заявку','apply'],['rules.html','Правила','rules']];
 const cur=page==='nomination'?'nominations':page;
-document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html">МапПремия</a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
+document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
 <div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
-const sb=$('#snd'),lbl=()=>sb.textContent=snd?'Звук: вкл':'Звук: выкл';lbl();
+addEventListener('resize',()=>requestAnimationFrame(()=>{fitHeader();lbl()}));
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHeader());
+const sb=$('#snd'),lbl=()=>{sb.textContent='Звук';sb.setAttribute('aria-pressed',snd?'true':'false');sb.title=snd?'Звук включён':'Звук выключен'};lbl();
 sb.onclick=()=>{snd=!snd;try{localStorage.setItem('mp-snd',snd?'1':'0')}catch(e){}lbl();sfx('pop')};
 let lastH=null;
 document.addEventListener('click',e=>{const t=e.target.closest('a,button,label');if(t&&t.id!=='snd')sfx(t.classList.contains('sh')?'pop':'click')},true);
 document.addEventListener('mouseover',e=>{const t=e.target.closest('.nom,.card,nav a,.btn');if(t&&t!==lastH)sfx('tick');lastH=t});
-const REDUCE=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const PXC=['#ffc83d','#fff3b0','#ffe14d','#d9921a','#ffffff'];
 let cv,cx,parts=[],raf=0,lastT=0;const MAXP=matchMedia('(max-width:700px)').matches?160:400;
 const MOB=matchMedia('(max-width:700px)').matches;
@@ -95,7 +164,7 @@ const loop=t=>{
 const add=p=>{if(parts.length>MAXP)return;parts.push(p);if(!raf){lastT=performance.now();raf=requestAnimationFrame(loop)}};
 const pick=()=>PXC[Math.random()*PXC.length|0];
 const burst=(x,y,n=16,spread=90)=>{
-  if(REDUCE)return;ensureCv();
+  if(!FX)return;ensureCv();
   if(MOB)n=Math.ceil(n*.6);
   for(let i=0;i<n;i++){
     const a=Math.random()*Math.PI*2,v=spread*(3+Math.random()*4),l=.45+Math.random()*.4;
@@ -103,14 +172,14 @@ const burst=(x,y,n=16,spread=90)=>{
   }
 };
 const ring=(x,y,n=14,r=10,v=200)=>{
-  if(REDUCE)return;ensureCv();if(MOB)n=10;
+  if(!FX)return;ensureCv();if(MOB)n=10;
   for(let i=0;i<n;i++){
     const a=i/n*Math.PI*2,l=.4+Math.random()*.12;
     add({x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:0,s:4,c:pick(),life:l,max:l});
   }
 };
 const confetti=(n=46)=>{
-  if(REDUCE)return;ensureCv();if(MOB)n=Math.ceil(n*.5);
+  if(!FX)return;ensureCv();if(MOB)n=Math.ceil(n*.5);
   const cxm=innerWidth/2,cym=innerHeight*.42;
   for(let i=0;i<n;i++){
     const x=Math.random()*innerWidth,y=Math.random()*innerHeight,l=.7+Math.random()*.6;
@@ -124,11 +193,13 @@ const stamp=text=>{
   burst(innerWidth/2,innerHeight*.42,26,110);confetti(46);
 };
 document.addEventListener('click',e=>{const b=e.target.closest('.btn,.pager button,.ncard');if(b&&!b.disabled){burst(e.clientX,e.clientY,8,40);ring(e.clientX,e.clientY)}});
-if(!REDUCE){
+function initEmbers(){
+  if(!FX||document.querySelector('.embers'))return;
   const em=document.createElement('div');em.className='embers';em.setAttribute('aria-hidden','true');
   em.innerHTML=Array.from({length:innerWidth>800?18:6},()=>{const z=[4,6,8][Math.random()*3|0];return `<i style="left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${9+Math.random()*9}s;animation-delay:-${Math.random()*14}s;--dx:${Math.round(Math.random()*80-40)}px;background:${PXC[Math.random()*3|0]}"></i>`}).join('');
   document.body.appendChild(em);
 }
+initEmbers();
 const ask=(title,text,ok='Да',no='Отмена')=>new Promise(done=>{
   const m=document.createElement('div');m.className='mdl';
   m.innerHTML=`<div class="acard" role="dialog" aria-modal="true"><b>${esc(title)}</b><p>${esc(text)}</p><div class="bar"><button class="btn" id="ay" type="button">${esc(ok)}</button><button class="btn ghost" id="an" type="button">${esc(no)}</button></div></div>`;
@@ -163,7 +234,9 @@ if(page==='nominations'){
   const [noms0,ent]=await Promise.all([getNoms(),getEntries()]);
   document.documentElement.classList.add('snap');
   const perNow=()=>innerWidth>800?3:innerWidth>520?2:1;
-  const tile=n=>{const ic=iconOf(n);const cv=imgOk(n.bgimg);return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="go">→</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3><small>${ent.filter(e=>(e.noms||[]).includes(n.id)).length} участников</small></a>`};
+  const tile=n=>nomTile(n,ent);
+  const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
+  const intro=$('#nomIntro');if(intro)intro.textContent=`${noms0.length} ${plural(noms0.length,['номинация','номинации','номинаций'])} · ${ent.length} ${plural(ent.length,['карта','карты','карт'])}. Выбери номинацию и посмотри участников.`;
   let cur=noms0,lastPer=perNow(),io;
   const draw=noms=>{
     cur=noms;const per=perNow(),pages=[];
@@ -177,34 +250,181 @@ if(page==='nominations'){
   $('#pager').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sfx('click');+b.dataset.i?document.getElementById('pg'+(+b.dataset.i+1)).scrollIntoView({behavior:'smooth'}):scrollTo({top:0,behavior:'smooth'})}});
   addEventListener('resize',()=>{const p=perNow();if(p!==lastPer){lastPer=p;draw(cur)}});
   draw(noms0);
-  if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=sn.docs.map(d=>({id:d.id,...d.data()}));if(l.length)draw(l)},()=>{})}catch(e){}
+  if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=mergeNoms(sn.docs.map(d=>({id:d.id,...d.data()})));draw(l)},()=>{})}catch(e){}
 }
 if(page==='nomination'){
   const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
   const n=noms.find(x=>x.id===new URLSearchParams(location.search).get('id'))||noms[0];
-  document.title=n.t+' — МапПремия';
+  document.title=n.t+' - МапПремия';
+  const seoDesc=n.d||'Номинация МапПремии 2026: участники, скриншоты карт, описания и голосование.';
+  const setMeta=(sel,attr,val)=>{const el=document.querySelector(sel);if(el)el.setAttribute(attr,val)};
+  setMeta('meta[name=description]','content',seoDesc);
+  setMeta('meta[property="og:title"]','content',n.t+' - МапПремия');
+  setMeta('meta[property="og:description"]','content',seoDesc);
+  setMeta('meta[property="og:url"]','content',location.origin+location.pathname+'?id='+encodeURIComponent(n.id));
+  setMeta('meta[name="twitter:title"]','content',n.t+' - МапПремия');
+  setMeta('meta[name="twitter:description"]','content',seoDesc);
   $('#nhead').style.setProperty('--c',n.c);$('#grid').style.setProperty('--c',n.c);
   const ic=iconOf(n);
   $('#nhead').innerHTML=`<div class="nbox">${ic?`<img class="nico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<div><h2>${esc(n.t)}</h2><p>${esc(n.d)}</p></div></div>`;
+  $('#nhead').insertAdjacentHTML('beforebegin',`<nav class="ntabs" aria-label="Все номинации">${noms.map(x=>`<a href="nomination.html?id=${encodeURIComponent(x.id)}"${x.id===n.id?' class="on" aria-current="page"':''}>${esc(x.t)}</a>`).join('')}</nav>`);
+  const tabBox=$('.ntabs'),tabOn=tabBox&&tabBox.querySelector('.on');
+  const centerTabs=()=>{
+    if(!tabBox||!tabOn)return;
+    if(tabBox.scrollWidth<=tabBox.clientWidth+1){tabBox.scrollLeft=0;return}
+    const b=tabBox.getBoundingClientRect(),r=tabOn.getBoundingClientRect();
+    tabBox.scrollLeft+=Math.round(r.left-b.left-(b.width-r.width)/2);
+  };
+  centerTabs();
+  requestAnimationFrame(centerTabs);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(centerTabs);
+  addEventListener('resize',centerTabs);
+  addEventListener('pageshow',()=>{centerTabs();requestAnimationFrame(centerTabs)});
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
   $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
-  let st='idle',my=null,u=null,res=null,first=true;
+  let st='idle',my=null,u=null,res=null,first=true,curList=[];
   const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
   const draw=()=>{
     const cnt=st==='closed'&&res&&res.counts?res.counts:null;
     const top=cnt?Math.max(0,...list.map(e=>cnt[e.id]||0)):0;
-    $('#vbar').innerHTML='<b>'+MSG[st]+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
+    $('#vbar').innerHTML=st==='idle'?'':'<b>'+MSG[st]+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
     const vin=$('#vin');if(vin)vin.onclick=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(()=>{});
     const vbtn=e=>{if(st==='open'){if(my===e.id)return '<button class="btn ghost" disabled>Твой голос</button>';return `<button class="btn vt" data-id="${esc(e.id)}">${my?'Отдать голос сюда':'Голосовать'}</button>`}
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
-    $('#grid').innerHTML=arr.length?arr.map(e=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top;return `<div class="card${win?' win':''}" id="e-${hid(e.id)}"><a class="img" href="${safeUrl(e.link)}" target="_blank" rel="noopener">${imgOk(e.img)?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</a><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<a class="btn ghost" href="${safeUrl(e.link)}" target="_blank" rel="noopener">Minecraft Inside</a><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
+    curList=arr;
+    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview" type="button" data-index="${i}" aria-label="Открыть "${esc(e.name)}"">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
+    $('#grid').classList.remove('has-hover');
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
     first=false;
   };
   draw();
-  $('#grid').addEventListener('click',async e=>{
+  const openCarousel=start=>{
+    const list=curList;
+    if(!list||!list.length)return;
+    const opener=document.activeElement;
+    const m=document.createElement('div');m.className='mdl entry-modal';
+    let ei=Math.max(0,Math.min(start,list.length-1)),si=0,shots=[],touchX=0,touchY=0,touchMedia=false;
+    let hist=false;
+    const baseUrl=()=>location.pathname+'?id='+encodeURIComponent(n.id);
+    const urlFor=()=>baseUrl()+'#e-'+hid(list[ei].id);
+    const preload=()=>{
+      if(shots.length>1)[si+1,si-1].forEach(k=>{const u=shots[(k+shots.length)%shots.length];if(u){const im=new Image();im.src=u}});
+      if(list.length>1)[1,-1].forEach(d=>{const u=entryImgs(list[(ei+d+list.length)%list.length])[0];if(u){const im=new Image();im.src=u}});
+    };
+    const goShot=n=>{
+      if(shots.length<2)return;
+      si=(n+shots.length)%shots.length;
+      const track=m.querySelector('.entry-track');
+      if(track)track.style.transform=`translateX(-${si*100}%)`;
+      m.querySelectorAll('.entry-dot').forEach((d,j)=>{d.classList.toggle('on',j===si);d.setAttribute('aria-selected',j===si?'true':'false')});
+      const c=m.querySelector('.entry-shot-count');if(c)c.textContent=`${si+1} / ${shots.length}`;
+      preload();
+    };
+    const syncHash=()=>{if(!hist)return;try{history.replaceState({mpModal:1},'',urlFor())}catch(err){}};
+    const render=()=>{
+      const e=list[ei];shots=entryImgs(e);if(si>=shots.length)si=0;
+      const count=shots.length,dots=count>1?`<div class="entry-dots" role="tablist" aria-label="Скриншоты">${shots.map((_,j)=>`<button type="button" class="entry-dot${j===si?' on':''}" data-shot="${j}" role="tab" aria-selected="${j===si?'true':'false'}" aria-label="Скриншот ${j+1} из ${count}"></button>`).join('')}</div>`:'';
+      const media=count?`<div class="entry-track" style="transform:translateX(-${si*100}%)">${shots.map((u,j)=>`<figure class="entry-slide"><img src="${esc(u)}" alt="${esc(e.name)} - скриншот ${j+1}" referrerpolicy="no-referrer" loading="${j?'lazy':'eager'}" onerror="this.closest('.entry-slide').classList.add('bad')"></figure>`).join('')}</div>`:'<div class="entry-empty">Скриншот не добавлен</div>';
+      m.innerHTML=`<div class="entry-carousel" role="dialog" aria-modal="true" aria-label="Карточка карты ${esc(e.name)}"><button class="entry-close" type="button" aria-label="Закрыть">×</button><div class="entry-media">${media}${count>1?`<button class="entry-arrow prev" type="button" data-shot-prev aria-label="Предыдущий скриншот">${ar('l')}</button><button class="entry-arrow next" type="button" data-shot-next aria-label="Следующий скриншот">${ar()}</button><div class="entry-shot-count" aria-live="polite">${si+1} / ${count}</div>`:''}${dots}</div><div class="entry-info"><span class="entry-kicker">${esc(n.t)}</span><h3 class="entry-name" title="${esc(e.name)}">${esc(e.name)}</h3><span class="entry-author">Автор: ${esc(e.author||'не указан')}</span>${e.desc?`<p class="entry-desc">${esc(e.desc)}</p>`:''}<div class="entry-nav">${list.length>1?`<button class="btn ghost entry-step" type="button" data-entry-prev aria-label="Предыдущая карта">${ar('l')} Карта</button><button class="btn ghost entry-step" type="button" data-entry-next aria-label="Следующая карта">Карта ${ar()}</button>`:''}<span class="entry-pos">${ei+1} / ${list.length}</span></div><div class="entry-actions"><button class="btn ghost entry-share" type="button">Поделиться</button><a class="btn entry-link" href="${safeUrl(e.link)}" target="_blank" rel="noopener noreferrer">Перейти к карте ${arExt}</a></div></div></div>`;
+      m.querySelectorAll('.entry-slide').forEach((sl,j)=>{const u=shots[j];if(u)sl.style.backgroundImage='url("'+String(u).replace(/"/g,'%22')+'")'});
+      const x=m.querySelector('.entry-close');if(x&&!m.contains(document.activeElement))x.focus({preventScroll:true});
+      syncHash();preload();syncCard();
+    };
+    const goEntry=d=>{if(list.length<2)return;ei=(ei+d+list.length)%list.length;si=0;render()};
+    const syncCard=()=>{
+      document.querySelectorAll('#grid .card.hl').forEach(c=>c.classList.remove('hl'));
+      const card=document.getElementById('e-'+hid(list[ei].id));
+      if(card)card.classList.add('hl');
+    };
+    const share=async()=>{
+      const e=list[ei],url=location.origin+location.pathname+'?id='+encodeURIComponent(n.id)+'#e-'+hid(e.id),text='Смотри "'+e.name+'" в номинации "'+n.t+'" - МапПремия';
+      try{if(navigator.share){await navigator.share({title:'МапПремия',text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
+      try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}catch(err){prompt('Скопируй ссылку:',url)}
+    };
+    const cleanup=()=>{
+      m.remove();document.removeEventListener('keydown',kd);removeEventListener('popstate',onPop);document.body.classList.remove('modal-open');
+      document.querySelectorAll('#grid .card.hl').forEach(c=>c.classList.remove('hl'));
+      try{opener&&opener.focus&&opener.focus({preventScroll:true})}catch(err){}
+    };
+    const close=fromPop=>{
+      if(!m.isConnected)return;
+      cleanup();
+      if(fromPop)return;
+      if(hist){try{history.back()}catch(err){}}else{try{history.replaceState(null,'',baseUrl())}catch(err){}}
+    };
+    const onPop=()=>close(true);
+    const kd=ev=>{
+      if(ev.key==='Escape'){ev.preventDefault();close();return}
+      if(ev.key==='Tab'){
+        const f=[...m.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);
+        if(!f.length){ev.preventDefault();return}
+        const first=f[0],last=f[f.length-1];
+        if(ev.shiftKey&&document.activeElement===first){ev.preventDefault();last.focus()}
+        else if(!ev.shiftKey&&document.activeElement===last){ev.preventDefault();first.focus()}
+        return;
+      }
+      if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+        ev.preventDefault();
+        if(shots.length>1)goShot(si+(ev.key==='ArrowRight'?1:-1));
+        else goEntry(ev.key==='ArrowRight'?1:-1);
+        return;
+      }
+      if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();goEntry(ev.key==='ArrowDown'?1:-1)}
+    };
+    const ts=ev=>{const p=ev.changedTouches&&ev.changedTouches[0];if(!p)return;touchX=p.clientX;touchY=p.clientY;touchMedia=!!ev.target.closest('.entry-media')};
+    const te=ev=>{
+      if(!touchMedia)return;touchMedia=false;
+      const p=ev.changedTouches&&ev.changedTouches[0];if(!p)return;
+      const dx=p.clientX-touchX,dy=p.clientY-touchY;
+      if(Math.abs(dx)<45||Math.abs(dx)<=Math.abs(dy))return;
+      if(shots.length>1)goShot(si+(dx<0?1:-1));else goEntry(dx<0?1:-1);
+    };
+    m.addEventListener('click',ev=>{
+      if(ev.target===m||ev.target.closest('.entry-close')){close();return}
+      const dot=ev.target.closest('[data-shot]');if(dot){goShot(+dot.dataset.shot);return}
+      if(ev.target.closest('[data-shot-prev]')){goShot(si-1);return}
+      if(ev.target.closest('[data-shot-next]')){goShot(si+1);return}
+      if(ev.target.closest('[data-entry-prev]')){goEntry(-1);return}
+      if(ev.target.closest('[data-entry-next]')){goEntry(1);return}
+      if(ev.target.closest('.entry-share')){share();return}
+    });
+    m.addEventListener('touchstart',ts,{passive:true});
+    m.addEventListener('touchend',te,{passive:true});
+    $('#grid').querySelectorAll('.card.fx-hover').forEach(x=>x.classList.remove('fx-hover'));
+    $('#grid').classList.remove('has-hover');
+    document.body.classList.add('modal-open');document.body.appendChild(m);
+    try{
+      if(location.hash.startsWith('#e-')){history.replaceState({mpBase:1},'',urlFor());hist=false}
+      else{history.replaceState({mpBase:1},'',baseUrl());history.pushState({mpModal:1},'',urlFor());hist=true}
+    }catch(err){hist=false}
+    render();document.addEventListener('keydown',kd);addEventListener('popstate',onPop);
+  };
+  const deepLink=()=>{
+    if(!/^#e-/.test(location.hash)||document.querySelector('.entry-modal'))return;
+    const i=curList.findIndex(x=>'#e-'+hid(x.id)===location.hash);
+    if(i>=0)openCarousel(i);
+  };
+  const gridEl=$('#grid');
+  gridEl.addEventListener('pointerover',e=>{
+    if(e.pointerType==='touch')return;
+    const c=e.target.closest('.card');if(!c)return;
+    if(!c.classList.contains('fx-hover')){
+      gridEl.querySelectorAll('.card.fx-hover').forEach(x=>x.classList.remove('fx-hover'));
+      c.classList.add('fx-hover');
+    }
+    gridEl.classList.add('has-hover');
+  });
+  gridEl.addEventListener('pointerout',e=>{
+    const c=e.target.closest('.card');if(!c)return;
+    if(e.relatedTarget&&c.contains(e.relatedTarget))return;
+    c.classList.remove('fx-hover');
+    if(!gridEl.querySelector('.card.fx-hover'))gridEl.classList.remove('has-hover');
+  });
+  gridEl.addEventListener('click',async e=>{
+    const preview=e.target.closest('.preview');if(preview){openCarousel(+preview.dataset.index);return}
+    const view=e.target.closest('[data-view]');if(view){openCarousel(+view.dataset.view);return}
     const v=e.target.closest('.vt');
     if(v){
       if(!ready)return;
@@ -212,8 +432,8 @@ if(page==='nomination'){
       if(st!=='open'||my===v.dataset.id)return;
       const en=list.find(x=>x.id===v.dataset.id),prev=my&&list.find(x=>x.id===my);
       if(!en)return;
-      const yes=prev?await ask('Изменить голос?','Сейчас твой голос за «'+prev.name+'». Отдать его за «'+en.name+'» в номинации «'+n.t+'»?','Изменить голос','Оставить как есть')
-        :await ask('Подтверди голос','Точно ли ты хочешь проголосовать за «'+en.name+'» в номинации «'+n.t+'»? Пока голосование идёт, голос можно изменить.','Да, голосую','Отмена');
+      const yes=prev?await ask('Изменить голос?','Сейчас твой голос за "'+prev.name+'". Отдать его за "'+en.name+'" в номинации "'+n.t+'"?','Изменить голос','Оставить как есть')
+        :await ask('Подтверди голос','Точно ли ты хочешь проголосовать за "'+en.name+'" в номинации "'+n.t+'"? Пока голосование идёт, голос можно изменить.','Да, голосую','Отмена');
       if(!yes)return;
       v.disabled=true;
       try{await FS.setDoc(FS.doc(db,'votes',u.uid+'_'+n.id),{uid:u.uid,nom:n.id,entry:en.id,created:FS.serverTimestamp()});my=en.id;sfx('ok');stamp(prev?'Голос изменён!':'Голос принят!')}
@@ -222,9 +442,11 @@ if(page==='nomination'){
     const ex=e.target.closest('a[target=_blank]');
     if(ex){e.preventDefault();if(await ask('Перейти на Minecraft Inside?','Карта откроется на сайте minecraft-inside.ru в новой вкладке.','Перейти','Остаться'))window.open(ex.href,'_blank','noopener');return}
     const b=e.target.closest('.sh');if(!b)return;
-    const url=location.origin+location.pathname+'?id='+encodeURIComponent(n.id)+'#e-'+b.dataset.h,name=b.closest('.card').querySelector('b').textContent,text='Голосуй за «'+name+'» в номинации «'+n.t+'» — МапПремия';
+    const url=location.origin+location.pathname+'?id='+encodeURIComponent(n.id)+'#e-'+b.dataset.h,name=b.closest('.card').querySelector('b').textContent,text='Голосуй за "'+name+'" в номинации "'+n.t+'" - МапПремия';
     try{if(navigator.share){await navigator.share({title:'МапПремия',text,url});return}}catch(err){if(err&&err.name==='AbortError')return}
     try{await navigator.clipboard.writeText(url);toast('Ссылка скопирована')}catch(err){prompt('Скопируй ссылку:',url)}});
+  deepLink();
+  addEventListener('hashchange',deepLink);
   const loadMy=async()=>{if(!u){my=null;return}const s=await FS.getDocs(FS.query(FS.collection(db,'votes'),FS.where('uid','==',u.uid)));const d=s.docs.map(x=>x.data()).find(x=>x.nom===n.id);my=d?d.entry:null};
   if(ready){
     AU.onAuthStateChanged(auth,async x=>{u=x;my=null;try{await loadMy()}catch(err){}draw()});
@@ -249,6 +471,9 @@ if(page==='apply'){
     if(!v){lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';return}
     const ok=okHost(v);lh.className='hint '+(ok?'ok':'bad');lh.textContent=ok?'Ссылка подходит':'Нужна ссылка на карту на minecraft-inside.ru'});
   const dI=form.elements.desc,dc=$('#dc');dI.addEventListener('input',()=>dc.textContent=dI.value.length+' / 2000');
+  const mI=form.elements.media,mPrev=$('#mprev');
+  const updMedia=()=>{const l=shotList(mI.value);mPrev.innerHTML=l.length?l.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad')"></a>`).join(''):''};
+  mI.addEventListener('input',updMedia);
   if(!ready)ab.innerHTML='<div class="panel auth"><p>Приём заявок ещё не подключён.</p></div>';
   else AU.onAuthStateChanged(auth,u=>{
     form.hidden=!u||!done.hidden;
@@ -270,7 +495,7 @@ if(page==='apply'){
     for(let i=1;i<=5&&!ok;i++){const r=FS.doc(db,'applications',u.uid+'_'+i);
       try{if((await FS.getDoc(r)).exists())continue}catch(err){}
       try{await FS.setDoc(r,data);ok=true}catch(err){}}
-    if(ok){sfx('ok');stamp('Заявка отправлена!');f.reset();upd();dc.textContent='0 / 2000';lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';f.hidden=true;done.hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
+    if(ok){sfx('ok');stamp('Заявка отправлена!');f.reset();upd();dc.textContent='0 / 2000';updMedia();lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';f.hidden=true;done.hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
     else sfx('err'),msg('Не удалось отправить заявку. Возможно, ты уже подал максимум (5 заявок с одного аккаунта).');
     b.disabled=false;b.textContent='Отправить заявку';
   });
@@ -281,7 +506,9 @@ if(page==='home'){
   const authors=new Set(ent.map(e=>String(e.author||'').trim().toLowerCase()).filter(Boolean)).size;
   const items=[[noms.length,'номинаций'],[ent.length,'карт'],[authors,'авторов']].filter(x=>x[0]>0);
   $('#stats').innerHTML=items.map(([v,l])=>`<div><b data-v="${v}">0</b><span>${l}</span></div>`).join('');
-  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
+  const hn=$('#homeNoms');if(hn)hn.innerHTML=noms.slice(0,6).map(n=>nomTile(n,ent)).join('');
+  const still=!FX;
   const io=new IntersectionObserver(es=>es.forEach(x=>{
     if(!x.isIntersecting)return;io.unobserve(x.target);
     const el=x.target,to=+el.dataset.v,t0=performance.now();
@@ -291,7 +518,7 @@ if(page==='home'){
   document.querySelectorAll('[data-v]').forEach(e=>io.observe(e));
 }
 
-if(!REDUCE){
+if(FX){
   const rio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){rio.unobserve(x.target);x.target.classList.add('rv-in')}}),{threshold:.12});
   document.querySelectorAll('.npage,.card,.panel,.stats>div,.ahero').forEach((el,i)=>{el.classList.add('rv');el.style.setProperty('--rd',(i%6)*60+'ms');rio.observe(el)});
 }
