@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=40"><link rel="icon" href="favicon.ico?v=40" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=40"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=40"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=40"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load"><b>МапПремия</b><span><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=41"><link rel="icon" href="favicon.ico?v=40" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=40"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=40"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=40"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load"><b>МапПремия</b><span><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
 <script type="module">
 import {ready,db,auth,FS,AU} from './fb.js?v=40';
 import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList} from './app.js?v=40';
@@ -7,15 +7,34 @@ const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
 const shrinkIcon=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const nw=im.naturalWidth,nh=im.naturalHeight,small=nw<=64,k=small?1:Math.min(1,192/Math.max(nw,nh)),w=Math.max(1,Math.round(nw*k)),h=Math.max(1,Math.round(nh*k)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=!small;x.drawImage(im,0,0,w,h);res(small?c.toDataURL('image/png'):c.toDataURL('image/webp',.85))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
 const shrinkCover=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{let W=Math.min(800,im.naturalWidth);for(let t=0;t<6;t++){const k=W/im.naturalWidth,c=document.createElement('canvas');c.width=W;c.height=Math.max(1,Math.round(im.naturalHeight*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',Math.max(.5,.78-t*.05));if(d.length<200000)return res(d);W=Math.round(W*.85)}rej(new Error('big'))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
+const clipFiles=ev=>{const dt=ev&&(ev.clipboardData||window.clipboardData);if(!dt)return[];const out=[];
+  for(const it of (dt.items||[]))if(it.kind==='file'){const f=it.getAsFile();if(f&&/^image\//i.test(f.type))out.push(f)}
+  if(!out.length)for(const f of (dt.files||[]))if(/^image\//i.test(f.type))out.push(f);
+  return out};
+const clipText=ev=>{try{return String((ev.clipboardData||window.clipboardData).getData('text')||'')}catch(e){return''}};
 const pickImage=(title,pre,icon)=>new Promise(done=>{const sh=icon==='cover'?shrinkCover:icon?shrinkIcon:shrink;
   const m=document.createElement('div');m.className='mdl';
-  m.innerHTML='<div class="acard"><b>Превью для "'+esc(title)+'"</b><p><input type="file" id="pf" accept="image/*"></p><p><input id="pu" placeholder="или ссылка на картинку" value="'+esc(pre||'')+'"></p><p id="pm"></p><div class="bar"><button class="btn" id="po">Сохранить</button><button class="btn ghost" id="pn">'+(icon?(icon==='cover'?'Стандартный фон':'Стандартная'):'Без превью')+'</button><button class="btn ghost" id="pc">Отмена</button></div></div>';
+  m.innerHTML='<div class="acard"><b>Превью для "'+esc(title)+'"</b><p><input type="file" id="pf" accept="image/*"></p><p class="text">Или нажми Ctrl+V, чтобы вставить картинку из буфера обмена.</p><div id="pp"></div><p><input id="pu" placeholder="или ссылка на картинку" value="'+esc(pre||'')+'"></p><p id="pm"></p><div class="bar"><button class="btn" id="po">Сохранить</button><button class="btn ghost" id="pn">'+(icon?(icon==='cover'?'Стандартный фон':'Стандартная'):'Без превью')+'</button><button class="btn ghost" id="pc">Отмена</button></div></div>';
   document.body.appendChild(m);
-  const q=s=>m.querySelector(s),msg=t=>q('#pm').textContent=t,close=v=>{m.remove();done(v)};
+  const q=s=>m.querySelector(s),msg=t=>q('#pm').textContent=t;
+  let pasted='';
+  const show=u=>{q('#pp').innerHTML=u?'<img class="pasteprev" src="'+esc(u)+'" alt="Вставленная картинка">':''};
+  const close=v=>{document.removeEventListener('keydown',cap);document.removeEventListener('paste',onPaste);m.remove();done(v)};
+  const cap=ev=>{if(ev.key==='Escape')close(null)};
+  const onPaste=async ev=>{
+    const f=clipFiles(ev)[0];if(!f)return;
+    ev.preventDefault();msg('Обрабатываю картинку из буфера…');
+    try{pasted=await sh(URL.createObjectURL(f));show(pasted);msg('Картинка из буфера готова — нажми «Сохранить».')}
+    catch(err){pasted='';show('');msg('Не получилось прочитать картинку из буфера.')}
+  };
+  document.addEventListener('keydown',cap);document.addEventListener('paste',onPaste);
+  m.addEventListener('click',ev=>{if(ev.target===m)close(null)});
+  q('#pf').onchange=()=>{const f=q('#pf').files[0];pasted='';show(f?URL.createObjectURL(f):'')};
   q('#pn').onclick=()=>close('');q('#pc').onclick=()=>close(null);
   q('#po').onclick=async()=>{
     const f=q('#pf').files[0],u=q('#pu').value.trim();
-    if(!f&&!/^https?:\/\//i.test(u))return msg('Выбери файл или вставь ссылку.');
+    if(pasted)return close(pasted);
+    if(!f&&!/^https?:\/\//i.test(u))return msg('Вставь картинку (Ctrl+V), выбери файл или укажи ссылку.');
     q('#po').disabled=true;msg('Обрабатываю…');
     try{
       if(f)return close(await sh(URL.createObjectURL(f)));
@@ -28,10 +47,10 @@ const mediaShots=t=>shotList(t);
 const pickShots=(title,current)=>new Promise(done=>{
   let list=(Array.isArray(current)?current.filter(shotOk):[]).slice(0,6);
   const m=document.createElement('div');m.className='mdl';
-  const close=v=>{document.removeEventListener('keydown',cap);m.remove();done(v)};
+  const close=v=>{document.removeEventListener('keydown',cap);document.removeEventListener('paste',onPaste);m.remove();done(v)};
   const cap=ev=>{if(ev.key==='Escape')close(null)};
   const draw=()=>{
-    m.innerHTML=`<div class="acard shots-editor" role="dialog" aria-modal="true" aria-label="Скриншоты"><b>Скриншоты для "${esc(title)}"</b><p class="text">Добавь до 6 скриншотов. Первый станет обложкой. Порядок можно менять перетаскиванием или стрелками.</p><div class="shots-list">${list.length?list.map((u,i)=>`<div class="shot-item" draggable="true" data-i="${i}"><img src="${esc(u)}" alt=""><div><span>${i===0?'Обложка':'Скриншот '+(i+1)}</span><div class="bar">${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="up" aria-label="Выше"><svg class="aar u" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button>`:''}${i<list.length-1?`<button class="btn ghost" type="button" data-i="${i}" data-a="down" aria-label="Ниже"><svg class="aar d" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button>`:''}${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="cover">На обложку</button>`:''}<button class="btn ghost" type="button" data-i="${i}" data-a="del">Удалить</button></div></div></div>`).join(''):'<p class="text">Пока нет скриншотов.</p>'}</div><p><input type="file" id="sf" accept="image/*" multiple></p><p><textarea id="su" placeholder="Или вставь ссылки на картинки - по одной в строке"></textarea></p><p class="text" id="sm"></p><div class="bar"><button class="btn" type="button" id="sadd">Добавить</button><button class="btn" type="button" id="sok">Готово</button><button class="btn ghost" type="button" id="sc">Отмена</button></div></div>`;
+    m.innerHTML=`<div class="acard shots-editor" role="dialog" aria-modal="true" aria-label="Скриншоты"><b>Скриншоты для "${esc(title)}"</b><p class="text">Добавь до 6 скриншотов. Первый станет обложкой. Порядок можно менять перетаскиванием или стрелками. Можно вставить скриншоты из буфера обмена — Ctrl+V.</p><div class="shots-list">${list.length?list.map((u,i)=>`<div class="shot-item" draggable="true" data-i="${i}"><img src="${esc(u)}" alt=""><div><span>${i===0?'Обложка':'Скриншот '+(i+1)}</span><div class="bar">${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="up" aria-label="Выше"><svg class="aar u" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button>`:''}${i<list.length-1?`<button class="btn ghost" type="button" data-i="${i}" data-a="down" aria-label="Ниже"><svg class="aar d" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg></button>`:''}${i?`<button class="btn ghost" type="button" data-i="${i}" data-a="cover">На обложку</button>`:''}<button class="btn ghost" type="button" data-i="${i}" data-a="del">Удалить</button></div></div></div>`).join(''):'<p class="text">Пока нет скриншотов.</p>'}</div><p><input type="file" id="sf" accept="image/*" multiple></p><p><textarea id="su" placeholder="Или вставь ссылки на картинки - по одной в строке"></textarea></p><p class="text" id="sm"></p><div class="bar"><button class="btn" type="button" id="sadd">Добавить</button><button class="btn" type="button" id="sok">Готово</button><button class="btn ghost" type="button" id="sc">Отмена</button></div></div>`;
     let dragI=-1;
     m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
       const i=+b.dataset.i,a=b.dataset.a;
@@ -64,7 +83,23 @@ const pickShots=(title,current)=>new Promise(done=>{
     m.querySelector('#sok').onclick=()=>close(list);
     m.querySelector('#sc').onclick=()=>close(null);
   };
+  const onPaste=async ev=>{
+    const files=clipFiles(ev),ta=m.querySelector('#su'),txt=clipText(ev).trim();
+    if(!files.length&&(!txt||!/^https?:\/\//i.test(txt)||document.activeElement===ta))return;
+    ev.preventDefault();
+    const msgEl=m.querySelector('#sm');if(msgEl)msgEl.textContent='Добавляю из буфера…';
+    const before=list.length;
+    for(const file of files){
+      if(list.length>=6)break;
+      try{const u=await shrink(URL.createObjectURL(file));if(!list.includes(u))list.push(u)}catch(err){}
+    }
+    if(!files.length)txt.split(/[\s,;]+/).forEach(u=>{u=u.trim();if(u&&list.length<6&&/^https?:\/\//i.test(u)&&!list.includes(u))list.push(u)});
+    draw();
+    const x=m.querySelector('#sm');
+    if(x)x.textContent=list.length>before?'Добавлено из буфера.':(list.length>=6?'Лимит - 6 скриншотов.':'Не удалось добавить из буфера.');
+  };
   document.addEventListener('keydown',cap);
+  document.addEventListener('paste',onPaste);
   m.addEventListener('click',ev=>{if(ev.target===m)close(null)});
   document.body.appendChild(m);draw();
 });
@@ -108,7 +143,7 @@ function start(u){
   box.innerHTML='<p class="text">Вы вошли как '+esc(u.email)+' <button class="btn ghost" id="out">Выйти</button></p><div class="tabs"><button class="btn" data-t="apps">Заявки</button><button class="btn ghost" data-t="noms">Номинации</button><button class="btn ghost" data-t="people">Участники</button><button class="btn ghost" data-t="vote">Голосование</button><button class="btn ghost" data-t="reps">Реплеи</button><button class="btn ghost" data-t="stage">Этап</button><button class="btn ghost" data-t="look">Фон</button></div><div id="tab"></div>';
   $('#out').onclick=()=>AU.signOut(auth);
   const tabs=box.querySelectorAll('[data-t]');
-  const pick=b=>{clearInterval(onlineTimer);box.querySelectorAll('[data-t]').forEach(x=>x.className='btn ghost');b.className='btn';({apps,noms,people,vote,look,reps,stage,online})[b.dataset.t]()};
+  const pick=b=>{clearInterval(onlineTimer);if(lookPaste){document.removeEventListener('paste',lookPaste);lookPaste=null}box.querySelectorAll('[data-t]').forEach(x=>x.className='btn ghost');b.className='btn';({apps,noms,people,vote,look,reps,stage,online})[b.dataset.t]()};
   tabs.forEach(b=>b.onclick=()=>pick(b));
   apps();
   FS.getDocs(FS.query(col('presence'),FS.limit(1))).then(()=>{const b=document.createElement('button');b.className='btn ghost';b.dataset.t='online';b.textContent='Онлайн';b.onclick=()=>pick(b);box.querySelector('.tabs').appendChild(b)}).catch(()=>{});
@@ -287,18 +322,30 @@ async function online(){
   await draw();
   onlineTimer=setInterval(()=>{if(document.hidden)return;draw()},60000);
 }
+let lookPaste=null;
 async function look(){
   const el=$('#tab');el.innerHTML='Загрузка…';
   try{
     const s=await FS.getDoc(ref('settings','site')),cur=(s.exists()&&s.data().bg)||'';
+    let pastedBg='';
     el.innerHTML='<div class="acard"><b>Фон сайта</b>'
       +(cur?'<img class="bgprev" src="'+esc(cur)+'" alt="">':'')
-      +'<p><input type="file" id="bgf" accept="image/*"></p><p class="text" id="bgm"></p><button class="btn" id="bgs">Сохранить фон</button><button class="btn ghost" id="bgr">Вернуть стандартный</button></div>';
+      +'<p><input type="file" id="bgf" accept="image/*"></p><p class="text">Или нажми Ctrl+V, чтобы вставить картинку из буфера обмена.</p><div id="bgp"></div><p class="text" id="bgm"></p><button class="btn" id="bgs">Сохранить фон</button><button class="btn ghost" id="bgr">Вернуть стандартный</button></div>';
     const msg=t=>$('#bgm').textContent=t;
+    const show=u=>{$('#bgp').innerHTML=u?'<img class="pasteprev" src="'+esc(u)+'" alt="Вставленный фон">':''};
+    if(lookPaste)document.removeEventListener('paste',lookPaste);
+    lookPaste=async ev=>{
+      const f=clipFiles(ev)[0];if(!f||!el.contains($('#bgf')))return;
+      ev.preventDefault();msg('Обрабатываю картинку из буфера…');
+      try{pastedBg=await shrinkBg(f);show(pastedBg);msg('Картинка из буфера готова — нажми «Сохранить фон».')}
+      catch(err){pastedBg='';show('');msg('Не получилось прочитать картинку из буфера.')}
+    };
+    document.addEventListener('paste',lookPaste);
+    $('#bgf').onchange=()=>{const f=$('#bgf').files[0];pastedBg='';show(f?URL.createObjectURL(f):'')};
     $('#bgs').onclick=async()=>{
-      const f=$('#bgf').files[0];if(!f)return msg('Сначала выбери файл.');
+      const f=$('#bgf').files[0];if(!f&&!pastedBg)return msg('Выбери файл или вставь картинку из буфера.');
       $('#bgs').disabled=true;msg('Обрабатываю…');
-      try{const bg=await shrinkBg(f);await FS.setDoc(ref('settings','site'),{bg,updated:FS.serverTimestamp()});look()}
+      try{const bg=f?await shrinkBg(f):pastedBg;await FS.setDoc(ref('settings','site'),{bg,updated:FS.serverTimestamp()});if(lookPaste){document.removeEventListener('paste',lookPaste);lookPaste=null}look()}
       catch(err){msg('Не получилось. Попробуй другую картинку.');$('#bgs').disabled=false}
     };
     $('#bgr').onclick=async()=>{

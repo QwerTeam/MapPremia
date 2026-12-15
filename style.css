@@ -187,6 +187,7 @@ header #snd[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 .card.hl{outline:4px solid var(--acc);outline-offset:4px}
 
 .mdl{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem}.mdl .acard{width:100%;max-width:520px}.mdl input[type=file]{color:var(--tx);font:inherit}.mdl input:not([type=file]){width:100%}
+.pasteprev{display:block;width:100%;max-height:220px;object-fit:contain;background:#120d1c;border:3px solid var(--line);border-radius:6px;margin:.4rem 0}
 button.preview{width:100%;border:0;color:var(--tx);cursor:pointer;font:inherit;padding:0;background:none}
 .preview-badge{position:absolute;right:.7rem;bottom:.7rem;padding:.45rem .65rem;background:var(--ink);color:var(--acc);border:2px solid var(--acc);border-radius:5px;font-size:.78rem;box-shadow:0 3px 0 #000a;opacity:0;transform:translateY(6px);transition:.2s}
 .card .preview:hover .preview-badge,.card .preview:focus-visible .preview-badge{opacity:1;transform:translateY(0)}
