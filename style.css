@@ -169,12 +169,13 @@ input,textarea,fieldset{border-width:3px;border-radius:6px}
 .nom.hascov{color:#fff}.nom.hascov::before{display:none}
 .nom.hascov h3,.nom.hascov small{text-shadow:0 2px 0 #000a,0 0 14px #000}
 .ncov{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;border:3px solid var(--line);border-radius:8px;margin-top:1.2rem}
-#load{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:1.4rem;text-align:center;animation:ldin .2s .2s backwards;transition:opacity .4s}
+#load{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1.2rem,4vw,2rem);text-align:center;animation:ldin .2s .2s backwards;transition:opacity .4s}
 #load.done{opacity:0;pointer-events:none}
-#load b{font-size:clamp(1.8rem,7vw,3.5rem);color:var(--acc);text-shadow:4px 4px 0 #5a3d00}
-#load span{display:block;width:min(320px,70vw);height:20px;border:3px solid var(--line);background:#000;padding:2px}
-#load i{display:block;height:100%;width:30%;background:repeating-linear-gradient(90deg,#7cf03a 0 8px,#4fb81c 8px 10px);animation:ld 1.1s steps(8) infinite alternate}
-@keyframes ldin{from{opacity:0}}@keyframes ld{to{margin-left:70%}}
+#load .ldspin{display:block;width:clamp(48px,11vw,76px);height:clamp(48px,11vw,76px);border:6px solid var(--line);border-top-color:var(--acc);border-right-color:var(--acc);border-radius:50%;animation:ldspin .9s steps(8) infinite}
+#load .ldlogo{display:inline-flex;align-items:center;justify-content:center;gap:clamp(.5rem,1.6vw,1rem);max-width:94vw;color:var(--acc);font:800 clamp(2rem,8vw,4.5rem)/1.05 var(--f1);text-shadow:.12em .12em 0 #5a3d00;white-space:nowrap}
+#load .ldlogo img{width:1.45em;height:1.45em;display:block;flex:none;image-rendering:pixelated;border-radius:4px}
+#load .ldlogo span{display:block}
+@keyframes ldin{from{opacity:0}}@keyframes ldspin{to{transform:rotate(360deg)}}
 header .sndbtn{margin-left:0;padding:.4rem .9rem;font-size:.85rem;box-shadow:0 3px 0 #000a}
 header #snd[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:5rem;transform:translate(-50%,20px);background:var(--acc);color:var(--ink);padding:.7rem 1.2rem;border-radius:6px;box-shadow:0 5px 0 #a87a00;opacity:0;pointer-events:none;transition:.25s;z-index:98}
