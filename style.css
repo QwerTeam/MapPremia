@@ -115,9 +115,10 @@ h3{font:500 1.2rem var(--f1);margin:2rem 0 1rem}
 .bgc{position:relative;overflow:hidden}
 .bgc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s}
 .bgc img.on{opacity:1}
-.stats{display:flex;gap:clamp(1.5rem,6vw,5rem);flex-wrap:wrap;margin:2.5rem 0}
-.stats b{display:block;font:800 clamp(2.2rem,6vw,4.5rem)/1 var(--f1);color:var(--acc)}
-.stats span{color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,5vw,3rem);max-width:640px;margin:2.5rem 0}
+.stats>div{min-width:0}
+.stats b{display:block;font:800 clamp(2.2rem,6vw,4.5rem)/1 var(--f1);color:var(--acc);text-align:left}
+.stats span{display:block;margin-top:.35rem;color:var(--mute);text-align:left}
 
 
 :root{--bg:#0d0a14;--bg2:#171122;--tx:#f4efe6;--mute:#a99fba;--line:#2e2447;--acc:#ffc83d;--ink:#1a1204;--f1:'MinecraftTen',system-ui,sans-serif;--f2:'MCText','MinecraftTen',system-ui,sans-serif}
@@ -169,7 +170,7 @@ input,textarea,fieldset{border-width:3px;border-radius:6px}
 .nom.hascov{color:#fff}.nom.hascov::before{display:none}
 .nom.hascov h3,.nom.hascov small{text-shadow:0 2px 0 #000a,0 0 14px #000}
 .ncov{display:block;width:100%;aspect-ratio:21/9;object-fit:cover;border:3px solid var(--line);border-radius:8px;margin-top:1.2rem}
-#load{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 42%,#1a123000 0%,#030208b8 100%),repeating-conic-gradient(#030208 0 25%,#140d21 0 50%) 50% 50%/clamp(40px,5.2vw,64px) clamp(40px,5.2vw,64px);background-color:#05040a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1.6rem,5vw,2.8rem);text-align:center;transition:opacity .35s}
+#load{position:fixed;inset:0;z-index:99;background:url(load-bg.jpg?v=2) center/cover no-repeat,repeating-conic-gradient(#050508 0 25%,#1c1730 0 50%) 50% 50%/clamp(40px,4.55vw,54px) clamp(40px,4.55vw,54px) #050508;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(1.6rem,5vw,2.8rem);text-align:center;transition:opacity .35s}
 #load.done{opacity:0;pointer-events:none}
 #load .ldlogo{display:block;width:clamp(170px,25vw,300px);height:auto;aspect-ratio:1;filter:drop-shadow(0 8px 0 #00000059)}
 #load .lddots{position:relative;display:block;width:clamp(96px,12vw,136px);aspect-ratio:1;flex:none;animation:ldrot 1s steps(8,end) infinite}
