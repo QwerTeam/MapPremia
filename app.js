@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=47';
+import {ready,db,auth,FS,AU} from './fb.js?v=48';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
  {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
@@ -32,7 +32,7 @@ export const iconOf=n=>imgOk(n.img)?n.img:(ICONS[n.id]||'');
 export const plural=(n,forms)=>{const a=Math.abs(n)%100,b=a%10;return forms[(a>10&&a<20)?2:b===1?0:b>=2&&b<=4?1:2]};
 const ar=(dir='r')=>`<svg class="aar ${dir}" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg>`;
 const arExt=`<svg class="aar ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>`;
-const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
+const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
 const stageInfo=()=>{
   const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
   const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-08');
@@ -86,31 +86,43 @@ const mergeNoms=live=>{
     return (Number(a.order)||1e6)-(Number(b.order)||1e6)||String(a.t||'').localeCompare(String(b.t||''),'ru');
   });
 };
+const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
+const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
+const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
 export async function getNoms(){
+  const c=cacheGet('noms');
+  if(Array.isArray(c))return c;
   let live=[];
   if(ready)try{
     const s=await FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')));
     live=s.docs.map(d=>({id:d.id,...d.data()}));
   }catch(e){}
-  return mergeNoms(live);
+  if(live.length){const res=mergeNoms(live);cacheSet('noms',res);return res}
+  const old=cacheAll('noms');
+  return Array.isArray(old&&old.d)?old.d:mergeNoms(live);
 }
 let SHOTS=null;
 async function getShots(){
   if(SHOTS)return SHOTS;
   SHOTS={};
-  try{const r=await fetch('shots.json?v=47');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
+  try{const r=await fetch('shots.json?v=48');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
   return SHOTS;
 }
 async function getEntries(){
-  if(!ready)return[];
+  const c=cacheGet('entries');
+  if(Array.isArray(c))return c;
+  const old=cacheAll('entries'),stale=Array.isArray(old&&old.d)?old.d:null;
+  if(!ready)return stale||[];
   try{
     const [snap,shots]=await Promise.all([FS.getDocs(FS.collection(db,'entries')),getShots()]);
-    return snap.docs.map(d=>{
+    const out=snap.docs.map(d=>{
       const e={id:d.id,...d.data()},sh=shots[e.id];
       if(Array.isArray(sh)&&sh.length)e.imgs=[...new Set([...entryImgs(e),...sh.map(u=>{try{return new URL(u,location.href).href}catch(x){return u}})])];
       return e;
     });
-  }catch(e){return[]}
+    if(out.length){cacheSet('entries',out);return out}
+    return stale||[];
+  }catch(e){return stale||[]}
 }
 const $=s=>document.querySelector(s);
 const page=document.body.dataset.page;
@@ -133,6 +145,42 @@ const cur=page==='nomination'?'nominations':page;
 document.body.insertAdjacentHTML('afterbegin',`<header><a class="logo" href="index.html"><img src="favicon.png" width="32" height="32" alt="" style="vertical-align:middle;margin-right:10px"><span>МапПремия</span></a><nav>${links.map(l=>`<a href="${l[0]}"${l[2]===cur?' class="on"':''}>${l[1]}</a>`).join('')}</nav>
 <div class="hset"><div class="scale" role="group" aria-label="Масштаб сайта"><button id="sm" aria-label="Уменьшить">-</button><button id="sv" title="Сбросить масштаб">100%</button><button id="sp" aria-label="Увеличить">+</button></div><button class="btn ghost sndbtn" id="snd"></button></div></header>`);
 $('#sm').onclick=()=>setScale(sc-10);$('#sp').onclick=()=>setScale(sc+10);$('#sv').onclick=()=>setScale(100);setScale(sc);
+let vState='idle',vOn=false,vSubs=[];
+const VOTE_ON=new Set(['open','paused','closed']);
+export const votingState=()=>vState;
+export function onVoting(cb){
+  if(typeof cb==='function'){vSubs.push(cb);if(vOn)try{cb(vState)}catch(e){}}
+  if(!vOn&&ready){vOn=true;try{FS.onSnapshot(FS.doc(db,'settings','voting'),s=>{vState=(s.exists()&&s.data().status)||'idle';syncVoteNav();syncStageBar();vSubs.forEach(f=>{try{f(vState)}catch(e){}})},()=>{})}catch(e){}}
+  return vState;
+}
+function syncVoteNav(){
+  const nav=document.querySelector('header nav');if(!nav)return;
+  const need=VOTE_ON.has(vState)||page==='voting';
+  let a=nav.querySelector('a[data-vote]');
+  if(need){
+    if(a&&a.dataset.st===vState)return;
+    if(!a){a=document.createElement('a');a.dataset.vote='1';nav.appendChild(a)}
+    a.href='voting.html';a.textContent=vState==='open'?'Голосование идёт':vState==='paused'?'Голосование на паузе':vState==='closed'?'Итоги голосования':'Голосование';
+    a.dataset.st=vState;
+    if(cur==='voting')a.className='on';
+    fitHeader();
+  }else if(a){a.remove();fitHeader()}
+}
+function stageView(){
+  if(VOTE_ON.has(vState))return{
+    open:{label:'Голосование идёт',hint:'1-7 января · выбери лучшую карту',cls:'vote'},
+    paused:{label:'Голосование приостановлено',hint:'скоро продолжим',cls:'work'},
+    closed:{label:'Голосование завершено',hint:'итоги 8 января',cls:'work'}
+  }[vState];
+  return stageInfo();
+}
+function syncStageBar(){
+  const sb=document.getElementById('stagebar');if(!sb)return;
+  const s=stageView();
+  sb.className='stagebar '+s.cls;
+  sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`;
+}
+if(page!=='admin'){try{onVoting();syncVoteNav()}catch(e){}}
 addEventListener('resize',()=>requestAnimationFrame(()=>{fitHeader();lbl()}));
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitHeader());
 const sb=$('#snd'),lbl=()=>{sb.textContent='Звук';sb.setAttribute('aria-pressed',snd?'true':'false');sb.title=snd?'Звук включён':'Звук выключен'};lbl();
@@ -211,9 +259,12 @@ const ask=(title,text,ok='Да',no='Отмена')=>new Promise(done=>{
   m.querySelector('#ay').focus();
 });
 const toast=m=>{let t=$('#toast');if(!t){document.body.insertAdjacentHTML('beforeend','<div id="toast" role="status"></div>');t=$('#toast')}t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2200)};
-if(ready)try{FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()&&s.data().bg;if(typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(b)){let e=document.querySelector('.sitebg');if(!e){e=document.createElement('div');e.className='sitebg';document.body.prepend(e)}e.style.backgroundImage='linear-gradient(#150d25aa,#150d25aa),url("'+b+'")'}}).catch(()=>{})}catch(e){}
+const signInGoogle=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(err=>{if(err&&err.code!=='auth/popup-closed-by-user'&&err.code!=='auth/cancelled-popup-request')toast('Не удалось войти через Google. Попробуй ещё раз.')});
+const applyBg=b=>{if(typeof b!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(b))return;let e=document.querySelector('.sitebg');if(!e){e=document.createElement('div');e.className='sitebg';document.body.prepend(e)}e.style.backgroundImage='linear-gradient(#150d25aa,#150d25aa),url("'+b+'")'};
+if(ready)try{const cb=cacheGet('bg',600000);if(cb)applyBg(cb);else FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()&&s.data().bg;if(typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(b)){cacheSet('bg',b);applyBg(b)}}).catch(()=>{})}catch(e){}
 document.body.insertAdjacentHTML('beforeend',`<footer><div class="fcon"><span>Связь с организаторами:</span><a href="https://t.me/mdlstudio" target="_blank" rel="noopener noreferrer">Telegram · mdlstudio</a><a href="https://t.me/qwer_team" target="_blank" rel="noopener noreferrer">Telegram · qwer_team</a></div>МапПремия · Премия лучших майнкрафт карт · При поддержке КрайКарт · <a href="admin.html">Управление</a></footer><div id="timer"><i></i><b id="tl">Этап 1 · Отбор карт</b></div>`);
-if(ready)try{FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{const v=d.exists()?d.data():null;if(!v)return;const n=Math.min(9,Math.max(1,parseInt(v.n)||1)),nm=String(v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';$('#tl').textContent='Этап '+n+(nm?' · '+nm:'')}).catch(()=>{})}catch(e){}
+const applyStage=v=>{const n=Math.min(9,Math.max(1,parseInt(v.n)||1)),nm=String(v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';$('#tl').textContent='Этап '+n+(nm?' · '+nm:'')};
+if(ready)try{const cs=cacheGet('stage',600000);if(cs)applyStage(cs);else FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{const v=d.exists()?d.data():null;if(!v)return;const o={n:v.n,name:v.name};cacheSet('stage',o);applyStage(o)}).catch(()=>{})}catch(e){}
 
 if(ready&&page!=='admin'){
   let sid='';try{sid=sessionStorage.getItem('mp-sid')||''}catch(e){}
@@ -225,7 +276,7 @@ if(ready&&page!=='admin'){
 if(page==='replays'){
   const box=$('#rep');
   const open=r=>{const m=document.createElement('div');m.className='mdl rm';m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true"><div class="rframe"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vid)}?autoplay=1&rel=0" title="${esc(r.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><b>${esc(r.title)}</b><div class="bar"><a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(r.vid)}" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button class="btn" type="button" id="rx">Закрыть</button></div></div>`;document.body.appendChild(m);const x=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')x()};document.addEventListener('keydown',kd);m.querySelector('#rx').onclick=x;m.onclick=e=>{if(e.target===m)x()}};
-  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span></button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]))};
+  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span></button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]))};
   if(!ready)draw([]);
   else try{FS.onSnapshot(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc')),sn=>draw(sn.docs.map(d=>d.data()).filter(r=>ytId('https://youtu.be/'+r.vid)&&r.title)),()=>draw([]))}catch(e){draw([])}
 }
@@ -234,7 +285,7 @@ if(page==='nominations'){
   document.documentElement.classList.add('snap');
   const perNow=()=>innerWidth>800?3:innerWidth>520?2:1;
   const tile=n=>nomTile(n,ent);
-  const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
+  syncStageBar();
   const intro=$('#nomIntro');if(intro)intro.textContent=`${noms0.length} ${plural(noms0.length,['номинация','номинации','номинаций'])} · ${ent.length} ${plural(ent.length,['карта','карты','карт'])}. Выбери номинацию и посмотри участников.`;
   let cur=noms0,lastPer=perNow(),io;
   const draw=noms=>{
@@ -282,17 +333,17 @@ if(page==='nomination'){
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
   $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
   let st='idle',my=null,u=null,res=null,first=true,curList=[];
-  const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
+  const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт до 7 января включительно. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
   const draw=()=>{
     const cnt=st==='closed'&&res&&res.counts?res.counts:null;
     const top=cnt?Math.max(0,...list.map(e=>cnt[e.id]||0)):0;
     $('#vbar').innerHTML=st==='idle'?'':'<b>'+MSG[st]+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
-    const vin=$('#vin');if(vin)vin.onclick=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(()=>{});
+    const vin=$('#vin');if(vin)vin.onclick=signInGoogle;
     const vbtn=e=>{if(st==='open'){if(my===e.id)return '<button class="btn ghost" disabled>Твой голос</button>';return `<button class="btn vt" data-id="${esc(e.id)}">${my?'Отдать голос сюда':'Голосовать'}</button>`}
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
     curList=arr;
-    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview${pics[0]?'':' noimg'}" type="button" data-index="${i}" aria-label="Открыть ${esc(e.name)}">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.img').classList.add('noimg');this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
+    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview${pics[0]?'':' noimg'}" type="button" data-index="${i}" aria-label="Открыть ${esc(e.name)}">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.img').classList.add('noimg');this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
     $('#grid').classList.remove('has-hover');
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
@@ -325,7 +376,7 @@ if(page==='nomination'){
     const render=()=>{
       const e=list[ei];shots=entryImgs(e);if(si>=shots.length)si=0;
       const count=shots.length,dots=count>1?`<div class="entry-dots" role="tablist" aria-label="Скриншоты">${shots.map((_,j)=>`<button type="button" class="entry-dot${j===si?' on':''}" data-shot="${j}" role="tab" aria-selected="${j===si?'true':'false'}" aria-label="Скриншот ${j+1} из ${count}"></button>`).join('')}</div>`:'';
-      const media=count?`<div class="entry-track" style="transform:translateX(-${si*100}%)">${shots.map((u,j)=>`<figure class="entry-slide"><img src="${esc(u)}" alt="${esc(e.name)} - скриншот ${j+1}" referrerpolicy="no-referrer" loading="${j?'lazy':'eager'}" onerror="this.closest('.entry-slide').classList.add('bad')"></figure>`).join('')}</div>`:'<div class="entry-empty">Скриншот не добавлен</div>';
+      const media=count?`<div class="entry-track" style="transform:translateX(-${si*100}%)">${shots.map((u,j)=>`<figure class="entry-slide"><img src="${esc(u)}" alt="${esc(e.name)} - скриншот ${j+1}" referrerpolicy="no-referrer" loading="${j?'lazy':'eager'}" decoding="async" onerror="this.closest('.entry-slide').classList.add('bad')"></figure>`).join('')}</div>`:'<div class="entry-empty">Скриншот не добавлен</div>';
       m.innerHTML=`<div class="entry-carousel" role="dialog" aria-modal="true" aria-label="Карточка карты ${esc(e.name)}"><button class="entry-close" type="button" aria-label="Закрыть">×</button><div class="entry-media">${media}${count>1?`<button class="entry-arrow prev" type="button" data-shot-prev aria-label="Предыдущий скриншот">${ar('l')}</button><button class="entry-arrow next" type="button" data-shot-next aria-label="Следующий скриншот">${ar()}</button><div class="entry-shot-count" aria-live="polite">${si+1} / ${count}</div>`:''}${dots}</div><div class="entry-info"><span class="entry-kicker">${esc(n.t)}</span><h3 class="entry-name" title="${esc(e.name)}">${esc(e.name)}</h3><span class="entry-author">Автор: ${esc(e.author||'не указан')}</span>${e.desc?`<p class="entry-desc">${esc(e.desc)}</p>`:''}<div class="entry-nav">${list.length>1?`<button class="btn ghost entry-step" type="button" data-entry-prev aria-label="Предыдущая карта">${ar('l')} Карта</button><button class="btn ghost entry-step" type="button" data-entry-next aria-label="Следующая карта">Карта ${ar()}</button>`:''}<span class="entry-pos">${ei+1} / ${list.length}</span></div><div class="entry-actions"><button class="btn ghost entry-share" type="button">Поделиться</button><a class="btn entry-link" href="${safeUrl(e.link)}" target="_blank" rel="noopener noreferrer">Перейти к карте ${arExt}</a></div></div></div>`;
       m.querySelectorAll('.entry-slide').forEach((sl,j)=>{const u=shots[j];if(u)sl.style.backgroundImage='url("'+String(u).replace(/"/g,'%22')+'")'});
       const x=m.querySelector('.entry-close');if(x&&!m.contains(document.activeElement))x.focus({preventScroll:true});
@@ -427,7 +478,7 @@ if(page==='nomination'){
     const v=e.target.closest('.vt');
     if(v){
       if(!ready)return;
-      if(!u){try{await AU.signInWithPopup(auth,new AU.GoogleAuthProvider())}catch(err){}return}
+      if(!u){await signInGoogle();return}
       if(st!=='open'||my===v.dataset.id)return;
       const en=list.find(x=>x.id===v.dataset.id),prev=my&&list.find(x=>x.id===my);
       if(!en)return;
@@ -449,10 +500,73 @@ if(page==='nomination'){
   const loadMy=async()=>{if(!u){my=null;return}const s=await FS.getDocs(FS.query(FS.collection(db,'votes'),FS.where('uid','==',u.uid)));const d=s.docs.map(x=>x.data()).find(x=>x.nom===n.id);my=d?d.entry:null};
   if(ready){
     AU.onAuthStateChanged(auth,async x=>{u=x;my=null;try{await loadMy()}catch(err){}draw()});
-    try{FS.onSnapshot(FS.doc(db,'settings','voting'),async s=>{st=(s.exists()&&s.data().status)||'idle';
+    onVoting(async st2=>{
+      st=st2;
       if(st==='closed'){if(!res)try{const r=await FS.getDoc(FS.doc(db,'results',n.id));res=r.exists()?r.data():null}catch(err){}}else res=null;
-      draw()},()=>{})}catch(err){}
+      draw();
+    });
   }
+}
+if(page==='voting'){
+  const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
+  const box=$('#vstatus'),resBox=$('#vres'),nomsBox=$('#vnoms');
+  if(nomsBox)nomsBox.innerHTML=noms.map(n=>nomTile(n,ent)).join('');
+  let cdT=0,u=null,results=null;
+  const stopCd=()=>{if(cdT){clearInterval(cdT);cdT=0}};
+  const startCd=(el,to)=>{
+    const tick=()=>{
+      const left=Math.max(0,to-Date.now()),s=Math.floor(left/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sec=s%60;
+      el.innerHTML=[[d,['день','дня','дней']],[h,['час','часа','часов']],[m,['минута','минуты','минут']],[sec,['секунда','секунды','секунд']]].map(([v,f])=>`<div><b>${v}</b><span>${plural(v,f)}</span></div>`).join('');
+      if(left<=0)stopCd();
+    };
+    tick();if(cdT===0&&to>Date.now())cdT=setInterval(tick,1000);
+  };
+  const renderAuth=()=>{
+    const a=$('#vauth');if(!a)return;
+    if(!ready){a.innerHTML='';return}
+    if(u){a.innerHTML=`<p class="who">Ты вошёл как <b>${esc(u.email)}</b> <button class="btn ghost" id="vout" type="button">Выйти</button></p>`;$('#vout').onclick=()=>AU.signOut(auth)}
+    else{a.innerHTML='<button class="btn" id="vin2" type="button">Войти через Google</button>';$('#vin2').onclick=signInGoogle}
+  };
+  const loadResults=async()=>{
+    const out={};
+    if(!ready)return out;
+    await Promise.all(noms.map(async n=>{try{const r=await FS.getDoc(FS.doc(db,'results',n.id));if(r.exists())out[n.id]=r.data()}catch(e){}}));
+    return out;
+  };
+  const draw=async()=>{
+    stopCd();
+    const st=vState;
+    if(!box)return;
+    if(st==='idle'){
+      const start=new Date(2027,0,1).getTime();
+      box.innerHTML=`<h3>Голосование ещё не началось</h3><p>Оно стартует 1 января 2027 года и продлится до 7 января включительно. Сейчас идёт первый этап - отбор экспертов.</p>${Date.now()<start?'<div class="vcdwrap"><span>До старта голосования</span><div class="vcd" id="vcd"></div></div>':'<p>Совсем скоро всё начнётся. Загляни чуть позже.</p>'}<p><a class="btn ghost" href="nominations.html">Посмотреть номинации</a></p>`;
+      const cd=$('#vcd');if(cd)startCd(cd,start);
+      resBox.innerHTML='';
+    }else if(st==='paused'){
+      box.innerHTML='<h3>Голосование приостановлено</h3><p>Скоро продолжим. Все голоса, отданные ранее, сохранены.</p><p><a class="btn ghost" href="nominations.html">К номинациям</a></p>';
+      resBox.innerHTML='';
+    }else if(st==='open'){
+      const end=new Date(2027,0,8).getTime();
+      box.innerHTML=`<h3>Голосование идёт</h3><p>Оно продлится до 7 января включительно. Выбери лучшую карту в каждой номинации.</p>${Date.now()<end?'<div class="vcdwrap"><span>До конца голосования</span><div class="vcd" id="vcd"></div></div>':''}<p>Войди через Google, открой нужную номинацию и нажми "Голосовать" на карточке карты. В каждой номинации у тебя один голос; пока голосование идёт, его можно изменить.</p><div id="vauth"></div>`;
+      const cd=$('#vcd');if(cd)startCd(cd,end);
+      renderAuth();
+      resBox.innerHTML='';
+    }else{
+      box.innerHTML='<h3>Голосование завершено</h3><p>Спасибо всем, кто голосовал! Победители отмечены в номинациях.</p>';
+      resBox.innerHTML='<h2>Победители</h2><p class="lead">Карты, набравшие больше всего голосов в своих номинациях.</p><div id="vwin"><p class="text">Загружаю результаты…</p></div>';
+      if(!results)results=await loadResults();
+      const win=$('#vwin');
+      if(vState!=='closed'||!win)return;
+      if(!Object.keys(results).length){win.innerHTML='<p class="text">Итоги ещё не опубликованы.</p>';return}
+      win.innerHTML=`<div class="vres">${noms.map(n=>{
+        const r=results[n.id],cnt=(r&&r.counts)||{},rows=ent.filter(e=>(e.noms||[]).includes(n.id)).map(e=>({e,c:cnt[e.id]||0})).sort((x,y)=>y.c-x.c),top=rows.length?rows[0].c:0,wins=top>0?rows.filter(x=>x.c===top):[];
+        return `<div class="vresrow" style="--c:${esc(n.c)}"><div class="vresn"><a href="nomination.html?id=${encodeURIComponent(n.id)}">${esc(n.t)}</a></div>${wins.length?`<ul class="vreslist">${wins.map(x=>`<li><span class="vbadge">Победитель</span><b>${esc(x.e.name)}</b><span class="vra">${esc(x.e.author||'')}</span><span class="vcount">Голосов: ${x.c}</span></li>`).join('')}</ul>`:`<p class="text">${rows.length?'Голоса в этой номинации не отданы.':'Участников нет.'}</p>`}</div>`;
+      }).join('')}</div>`;
+    }
+  };
+  if(ready)AU.onAuthStateChanged(auth,x=>{u=x;renderAuth()});
+  if(ready)onVoting(st=>{if(st!=='closed')results=null;draw()});
+  else draw();
 }
 if(page==='apply'){
   const noms=await getNoms();
@@ -471,13 +585,13 @@ if(page==='apply'){
     const ok=okHost(v);lh.className='hint '+(ok?'ok':'bad');lh.textContent=ok?'Ссылка подходит':'Нужна ссылка на карту на minecraft-inside.ru'});
   const dI=form.elements.desc,dc=$('#dc');dI.addEventListener('input',()=>dc.textContent=dI.value.length+' / 2000');
   const mI=form.elements.media,mPrev=$('#mprev');
-  const updMedia=()=>{const l=shotList(mI.value);mPrev.innerHTML=l.length?l.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad')"></a>`).join(''):''};
+  const updMedia=()=>{const l=shotList(mI.value);mPrev.innerHTML=l.length?l.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad')"></a>`).join(''):''};
   mI.addEventListener('input',updMedia);
   if(!ready)ab.innerHTML='<div class="panel auth"><p>Приём заявок ещё не подключён.</p></div>';
   else AU.onAuthStateChanged(auth,u=>{
     form.hidden=!u||!done.hidden;
     if(!u){ab.innerHTML='<div class="panel auth"><h3>Сначала войди</h3><p>Чтобы подать заявку, войди через Google. Так мы защищаемся от спама.</p><button class="btn" id="gin">Войти через Google</button></div>';
-      $('#gin').onclick=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catch(()=>{});}
+      $('#gin').onclick=signInGoogle;}
     else{ab.innerHTML=`<p class="who">Ты вошёл как <b>${esc(u.email)}</b> <button class="btn ghost" id="gout" type="button">Выйти</button></p>`;$('#gout').onclick=()=>AU.signOut(auth)}
   });
   $('#again').onclick=()=>{done.hidden=true;form.hidden=false;msg('');window.scrollTo({top:0,behavior:'smooth'})};
@@ -505,7 +619,7 @@ if(page==='home'){
   const authors=new Set(ent.map(e=>String(e.author||'').trim().toLowerCase()).filter(Boolean)).size;
   const items=[[noms.length,'номинаций'],[ent.length,'карт'],[authors,'авторов']].filter(x=>x[0]>0);
   $('#stats').innerHTML=items.map(([v,l])=>`<div><b data-v="${v}">0</b><span>${l}</span></div>`).join('');
-  const sb=$('#stagebar');if(sb){const s=stageInfo();sb.className='stagebar '+s.cls;sb.innerHTML=`<span class="dot"></span><b>${s.label}</b><span class="shint">${s.hint}</span>`}
+  syncStageBar();
   const hn=$('#homeNoms');if(hn)hn.innerHTML=noms.slice(0,6).map(n=>nomTile(n,ent)).join('');
   const still=!FX;
   const io=new IntersectionObserver(es=>es.forEach(x=>{

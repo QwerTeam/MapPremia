@@ -406,7 +406,25 @@ header.tight nav{grid-area:nav;justify-self:stretch;justify-content:center;flex-
 .card.win{outline:4px solid var(--acc);outline-offset:4px}
 .btn[disabled]{opacity:.65;cursor:default}
 .card .t .vbadge{color:var(--ink)}
-.card .t .vcount{color:var(--acc)}
+.card .t .vcount{color:var(--acc);display:block;margin-top:.15rem;font-weight:600}
+.vpanel h3{font-size:clamp(1.25rem,2.6vw,1.7rem)}
+.vpanel p{max-width:68ch}
+.vpanel .btn.ghost{margin-left:0}
+.vcdwrap{display:grid;gap:.55rem;justify-items:start}
+.vcdwrap>span{color:var(--mute);font-size:.95rem}
+.vcd{display:flex;flex-wrap:wrap;gap:.6rem}
+.vcd>div{min-width:4.4rem;padding:.6rem .7rem;text-align:center;background:var(--bg);border:2px solid var(--line);border-radius:6px;box-shadow:0 4px 0 #000a}
+.vcd b{display:block;font:800 clamp(1.4rem,4vw,2rem)/1 var(--f1);color:var(--acc);font-variant-numeric:tabular-nums}
+.vcd span{display:block;margin-top:.3rem;font-size:.75rem;color:var(--mute)}
+.vres{display:grid;gap:1rem}
+.vresrow{background:var(--bg2);border:3px solid var(--line);border-left:6px solid var(--c,var(--acc));border-radius:6px;padding:1rem 1.2rem;display:grid;gap:.7rem}
+.vresn a{font:800 clamp(1.05rem,2.4vw,1.4rem)/1.15 var(--f1);color:var(--tx)}
+.vresn a:hover{color:var(--acc)}
+.vreslist{list-style:none;display:grid;gap:.6rem;margin:0;padding:0}
+.vreslist li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+.vreslist .vbadge{margin:0}
+.vreslist b{font-family:var(--f1)}
+.vra{color:var(--mute)}
 
 .pxcv{position:fixed;inset:0;width:100%;height:100%;z-index:300;pointer-events:none}
 .pxstamp{position:fixed;left:50%;top:42%;z-index:301;pointer-events:none;text-align:center;display:grid;justify-items:center;gap:.6rem;animation:stamp 1.5s steps(8) forwards}
