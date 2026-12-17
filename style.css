@@ -596,6 +596,7 @@ main>h2~h2{margin-top:2.2rem}
 .pwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:1rem}
 .prem-card{position:relative;border:3px solid var(--acc);border-radius:10px;background:linear-gradient(#171122,#0d0a14);overflow:hidden;min-height:190px;display:flex;align-items:flex-end;isolation:isolate}
 .prem-card.best{min-height:340px;border-width:5px;box-shadow:0 0 0 4px #ffc83d22,0 18px 60px #ffc83d33;margin-top:1.2rem}
+.premhome .prem-card.best{width:min(920px,100%);margin:1.4rem auto 0}
 .prem-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.55) saturate(1.1)}
 .prem-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1400 20%,#0d0a14ee)}
 .prem-body{padding:1.1rem 1.2rem;width:100%}

@@ -807,7 +807,7 @@ if(page==='home'){
     const bestW=bestN&&wins[bestN.id]&&wins[bestN.id].length?wins[bestN.id]:null;
     const others=noms.filter(n=>n.id!=='best'&&wins[n.id]&&wins[n.id].length);
     if(bestW||others.length){
-      $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome"><div class="premhome-h"><h2>Победители</h2><button class="btn ghost" id="premReplay" type="button">Смотреть церемонию</button></div>${bestW?premWinnerCard(bestN,bestW,true):''}${others.length?`<div class="pwgrid">${others.map(n=>premWinnerCard(n,wins[n.id],false)).join('')}</div>`:''}</section>`);
+      $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome"><div class="premhome-h"><h2>Победители</h2><button class="btn ghost" id="premReplay" type="button">Смотреть церемонию</button></div>${others.length?`<div class="pwgrid">${others.map(n=>premWinnerCard(n,wins[n.id],false)).join('')}</div>`:''}${bestW?premWinnerCard(bestN,bestW,true):''}</section>`);
       $('#premReplay').onclick=()=>premCeremony(noms,wins);
       let seen=false;try{seen=sessionStorage.getItem('mp-prem')==='1'}catch(e){}
       if(!seen)setTimeout(()=>premCeremony(noms,wins),700);
