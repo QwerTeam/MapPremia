@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=48';
+import {ready,db,auth,FS,AU} from './fb.js?v=49';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
  {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
@@ -35,11 +35,11 @@ const arExt=`<svg class="aar ext" viewBox="0 0 16 16" aria-hidden="true" focusab
 const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
 const stageInfo=()=>{
   const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
-  const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-08');
+  const acceptEnd=dt('2026-12-20')+day,stageEnd=dt('2026-12-31')+day,voteEnd=dt('2027-01-07')+day,results=dt('2027-01-10');
   if(now<acceptEnd){const d=Math.max(0,Math.ceil((acceptEnd-now)/day));return{label:'Приём заявок',hint:d>0?`до 20 декабря · осталось ${d} ${plural(d,['день','дня','дней'])}`:'последний день',cls:'open'}}
   if(now<stageEnd)return{label:'Этап 1 · отбор экспертов',hint:'21-31 декабря',cls:'work'};
   if(now<voteEnd)return{label:'Голосование аудитории',hint:'1-7 января',cls:'vote'};
-  if(now<results+day)return{label:'Подведение итогов',hint:'8 января',cls:'work'};
+  if(now<results+day)return{label:'Подведение итогов',hint:'10 января',cls:'work'};
   return{label:'Итоги подведены',hint:'спасибо всем участникам',cls:'done'};
 };
 export const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -105,7 +105,7 @@ let SHOTS=null;
 async function getShots(){
   if(SHOTS)return SHOTS;
   SHOTS={};
-  try{const r=await fetch('shots.json?v=48');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
+  try{const r=await fetch('shots.json?v=49');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
   return SHOTS;
 }
 async function getEntries(){
@@ -170,7 +170,7 @@ function stageView(){
   if(VOTE_ON.has(vState))return{
     open:{label:'Голосование идёт',hint:'1-7 января · выбери лучшую карту',cls:'vote'},
     paused:{label:'Голосование приостановлено',hint:'скоро продолжим',cls:'work'},
-    closed:{label:'Голосование завершено',hint:'итоги 8 января',cls:'work'}
+    closed:{label:'Голосование завершено',hint:'итоги 10 января',cls:'work'}
   }[vState];
   return stageInfo();
 }
@@ -263,8 +263,45 @@ const signInGoogle=()=>AU.signInWithPopup(auth,new AU.GoogleAuthProvider()).catc
 const applyBg=b=>{if(typeof b!=='string'||!/^data:image\/(jpeg|png|webp);base64,/.test(b))return;let e=document.querySelector('.sitebg');if(!e){e=document.createElement('div');e.className='sitebg';document.body.prepend(e)}e.style.backgroundImage='linear-gradient(#150d25aa,#150d25aa),url("'+b+'")'};
 if(ready)try{const cb=cacheGet('bg',600000);if(cb)applyBg(cb);else FS.getDoc(FS.doc(db,'settings','site')).then(s=>{const b=s.exists()&&s.data().bg;if(typeof b==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(b)){cacheSet('bg',b);applyBg(b)}}).catch(()=>{})}catch(e){}
 document.body.insertAdjacentHTML('beforeend',`<footer><div class="fcon"><span>Связь с организаторами:</span><a href="https://t.me/mdlstudio" target="_blank" rel="noopener noreferrer">Telegram · mdlstudio</a><a href="https://t.me/qwer_team" target="_blank" rel="noopener noreferrer">Telegram · qwer_team</a></div>МапПремия · Премия лучших майнкрафт карт · При поддержке КрайКарт · <a href="admin.html">Управление</a></footer><div id="timer"><i></i><b id="tl">Этап 1 · Отбор карт</b></div>`);
-const applyStage=v=>{const n=Math.min(9,Math.max(1,parseInt(v.n)||1)),nm=String(v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';$('#tl').textContent='Этап '+n+(nm?' · '+nm:'')};
-if(ready)try{const cs=cacheGet('stage',600000);if(cs)applyStage(cs);else FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{const v=d.exists()?d.data():null;if(!v)return;const o={n:v.n,name:v.name};cacheSet('stage',o);applyStage(o)}).catch(()=>{})}catch(e){}
+const tmr=$('#timer');
+const timerSet=(html,href,tip)=>{
+  tmr.innerHTML='<i></i>'+html;
+  tmr.classList.toggle('lnk',!!href);
+  if(href){tmr.setAttribute('role','link');tmr.setAttribute('tabindex','0');tmr.onclick=()=>{location.href=href};tmr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.href=href}}}
+  else{tmr.removeAttribute('role');tmr.removeAttribute('tabindex');tmr.onclick=null;tmr.onkeydown=null}
+  if(tip)tmr.title=tip;else tmr.removeAttribute('title');
+};
+let repModeBusy=false;
+function applyReplayMode(){
+  const draw=r=>{
+    const ok=!!(r&&ytId('https://youtu.be/'+r.vid)),title=String(r&&r.title||'').trim().slice(0,120);
+    const href=ok?'replays.html?r='+encodeURIComponent(r.vid):'replays.html';
+    timerSet('<b id="tl">Последний реплей</b>'+(title?'<span class="ttitle">'+esc(title)+'</span>':ok?'':'<span class="ttitle">пока нет</span>'),href,ok?'Открыть последний реплей':'Реплеи');
+  };
+  const c=cacheGet('lastrep',60000);
+  if(c){draw(c);return}
+  draw(null);
+  if(!ready||repModeBusy)return;repModeBusy=true;
+  FS.getDocs(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc'),FS.limit(1))).then(s=>{
+    const d=s.docs[0],r=d?{vid:String(d.data().vid||''),title:String(d.data().title||'').slice(0,120)}:null;
+    if(r)cacheSet('lastrep',r);
+    if(tmr.dataset.mode==='replay')draw(r);
+  }).catch(()=>{}).finally(()=>{repModeBusy=false});
+}
+const applyStage=v=>{
+  const kind=['replay','premiere'].includes(v&&v.kind)?v.kind:'stage';
+  tmr.dataset.mode=kind;
+  if(kind==='replay'){applyReplayMode();return}
+  if(kind==='premiere'){
+    const label=String(v.ptitle||'').trim().slice(0,60)||'Премьера';
+    const url=String(v.url||'').trim(),href=/^https?:\/\//i.test(url)?url:'';
+    timerSet('<b id="tl">'+esc(label)+'</b>',href,href?'Открыть премьеру':'');
+    return;
+  }
+  const n=Math.min(9,Math.max(1,parseInt(v&&v.n)||1)),nm=String(v&&v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';
+  timerSet('<b id="tl">'+esc('Этап '+n+(nm?' · '+nm:''))+'</b>','','');
+};
+if(ready)try{FS.getDoc(FS.doc(db,'settings','stage')).then(d=>{if(d.exists())applyStage(d.data())}).catch(()=>{})}catch(e){}
 
 if(ready&&page!=='admin'){
   let sid='';try{sid=sessionStorage.getItem('mp-sid')||''}catch(e){}
@@ -276,7 +313,8 @@ if(ready&&page!=='admin'){
 if(page==='replays'){
   const box=$('#rep');
   const open=r=>{const m=document.createElement('div');m.className='mdl rm';m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true"><div class="rframe"><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.vid)}?autoplay=1&rel=0" title="${esc(r.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><b>${esc(r.title)}</b><div class="bar"><a class="btn ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(r.vid)}" target="_blank" rel="noopener noreferrer">Открыть на YouTube</a><button class="btn" type="button" id="rx">Закрыть</button></div></div>`;document.body.appendChild(m);const x=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')x()};document.addEventListener('keydown',kd);m.querySelector('#rx').onclick=x;m.onclick=e=>{if(e.target===m)x()}};
-  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span></button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]))};
+  let repOpened=false;const repOpenVid=new URLSearchParams(location.search).get('r')||'';
+  const draw=l=>{box.innerHTML=l.length?l.map((r,i)=>`<button class="rcard" type="button" data-i="${i}"><span class="rimg"><img src="${esc(imgOk(r.thumb)?r.thumb:ytThumb(r.vid))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><i class="rplay" aria-hidden="true"></i></span><span class="rt">${esc(r.title)}</span></button>`).join(''):'<div class="text"><p>Реплеев пока нет. Загляни сюда позже.</p></div>';box.querySelectorAll('.rcard').forEach(b=>b.onclick=()=>open(l[+b.dataset.i]));if(repOpenVid&&!repOpened){const r=l.find(x=>x.vid===repOpenVid);if(r){repOpened=true;open(r);try{history.replaceState(null,'',location.pathname)}catch(e){}}}};
   if(!ready)draw([]);
   else try{FS.onSnapshot(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc')),sn=>draw(sn.docs.map(d=>d.data()).filter(r=>ytId('https://youtu.be/'+r.vid)&&r.title)),()=>draw([]))}catch(e){draw([])}
 }
@@ -539,7 +577,7 @@ if(page==='voting'){
     if(!box)return;
     if(st==='idle'){
       const start=new Date(2027,0,1).getTime();
-      box.innerHTML=`<h3>Голосование ещё не началось</h3><p>Оно стартует 1 января 2027 года и продлится до 7 января включительно. Сейчас идёт первый этап - отбор экспертов.</p>${Date.now()<start?'<div class="vcdwrap"><span>До старта голосования</span><div class="vcd" id="vcd"></div></div>':'<p>Совсем скоро всё начнётся. Загляни чуть позже.</p>'}<p><a class="btn ghost" href="nominations.html">Посмотреть номинации</a></p>`;
+      box.innerHTML=`<h3>Голосование ещё не началось</h3><p>Оно стартует 1 января 2027 года и продлится до 7 января включительно. Итоги - 10 января. Сейчас идёт первый этап - отбор экспертов.</p>${Date.now()<start?'<div class="vcdwrap"><span>До старта голосования</span><div class="vcd" id="vcd"></div></div>':'<p>Совсем скоро всё начнётся. Загляни чуть позже.</p>'}<p><a class="btn ghost" href="nominations.html">Посмотреть номинации</a></p>`;
       const cd=$('#vcd');if(cd)startCd(cd,start);
       resBox.innerHTML='';
     }else if(st==='paused'){
@@ -547,7 +585,7 @@ if(page==='voting'){
       resBox.innerHTML='';
     }else if(st==='open'){
       const end=new Date(2027,0,8).getTime();
-      box.innerHTML=`<h3>Голосование идёт</h3><p>Оно продлится до 7 января включительно. Выбери лучшую карту в каждой номинации.</p>${Date.now()<end?'<div class="vcdwrap"><span>До конца голосования</span><div class="vcd" id="vcd"></div></div>':''}<p>Войди через Google, открой нужную номинацию и нажми "Голосовать" на карточке карты. В каждой номинации у тебя один голос; пока голосование идёт, его можно изменить.</p><div id="vauth"></div>`;
+      box.innerHTML=`<h3>Голосование идёт</h3><p>Оно продлится до 7 января включительно. Итоги - 10 января. Выбери лучшую карту в каждой номинации.</p>${Date.now()<end?'<div class="vcdwrap"><span>До конца голосования</span><div class="vcd" id="vcd"></div></div>':''}<p>Войди через Google, открой нужную номинацию и нажми "Голосовать" на карточке карты. В каждой номинации у тебя один голос; пока голосование идёт, его можно изменить.</p><div id="vauth"></div>`;
       const cd=$('#vcd');if(cd)startCd(cd,end);
       renderAuth();
       resBox.innerHTML='';

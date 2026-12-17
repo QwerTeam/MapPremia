@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=48"><link rel="icon" href="favicon.ico?v=48" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=48"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=48"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=48"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=49"><link rel="icon" href="favicon.ico?v=49" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=49"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=49"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=49"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
 <script type="module">
-import {ready,db,auth,FS,AU} from './fb.js?v=48';
-import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=48';
+import {ready,db,auth,FS,AU} from './fb.js?v=49';
+import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=49';
 const $=s=>document.querySelector(s),box=$('#box'),LBL={new:'Новая',approved:'Одобрена',rejected:'Отклонена'};
 const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
@@ -140,7 +140,7 @@ else AU.onAuthStateChanged(auth,u=>{
   else start(u);
 });
 function start(u){
-  box.innerHTML='<p class="text">Вы вошли как '+esc(u.email)+' <button class="btn ghost" id="out">Выйти</button></p><div class="tabs"><button class="btn" data-t="apps">Заявки</button><button class="btn ghost" data-t="noms">Номинации</button><button class="btn ghost" data-t="people">Участники</button><button class="btn ghost" data-t="vote">Голосование</button><button class="btn ghost" data-t="reps">Реплеи</button><button class="btn ghost" data-t="stage">Этап</button><button class="btn ghost" data-t="look">Фон</button></div><div id="tab"></div>';
+  box.innerHTML='<p class="text">Вы вошли как '+esc(u.email)+' <button class="btn ghost" id="out">Выйти</button></p><div class="tabs"><button class="btn" data-t="apps">Заявки</button><button class="btn ghost" data-t="noms">Номинации</button><button class="btn ghost" data-t="people">Участники</button><button class="btn ghost" data-t="vote">Голосование</button><button class="btn ghost" data-t="reps">Реплеи</button><button class="btn ghost" data-t="stage">Угол сайта</button><button class="btn ghost" data-t="look">Фон</button></div><div id="tab"></div>';
   $('#out').onclick=()=>AU.signOut(auth);
   const tabs=box.querySelectorAll('[data-t]');
   const pick=b=>{clearInterval(onlineTimer);if(lookPaste){document.removeEventListener('paste',lookPaste);lookPaste=null}box.querySelectorAll('[data-t]').forEach(x=>x.className='btn ghost');b.className='btn';({apps,noms,people,vote,look,reps,stage,online})[b.dataset.t]()};
@@ -306,12 +306,21 @@ async function reps(){
 async function stage(){
   const el=$('#tab');el.innerHTML='Загрузка…';
   try{
-    const s=await FS.getDoc(ref('settings','stage')),v=s.exists()?s.data():{n:1,name:STAGES[0][1]},n=Math.min(9,Math.max(1,parseInt(v.n)||1));
-    el.innerHTML='<div class="acard"><b>Этап премии</b><p>В углу сайта будет написано "Этап N · название".</p><p><select id="sn" aria-label="Номер этапа">'+STAGES.map(x=>'<option value="'+x[0]+'"'+(x[0]===n?' selected':'')+'>'+x[0]+'. '+esc(x[1])+'</option>').join('')+'</select></p><p><input id="st" value="'+esc(v.name||'')+'" placeholder="Название этапа" maxlength="60"></p><p class="text" id="sm2"></p><button class="btn" id="ss">Сохранить</button></div>';
+    const s=await FS.getDoc(ref('settings','stage')),v=s.exists()?s.data():{};
+    const kind=['replay','premiere'].includes(v.kind)?v.kind:'stage',n=Math.min(9,Math.max(1,parseInt(v.n)||1));
+    el.innerHTML='<div class="acard"><b>Что показывать в углу сайта</b>'
+      +'<p><select id="sk" aria-label="Что показывать в углу"><option value="stage"'+(kind==='stage'?' selected':'')+'>Этап (номер и название)</option><option value="replay"'+(kind==='replay'?' selected':'')+'>Последний реплей</option><option value="premiere"'+(kind==='premiere'?' selected':'')+'>Премьера</option></select></p>'
+      +'<div id="sStage"'+(kind==='stage'?'':' hidden')+'><p>В углу будет написано "Этап N · название".</p><p><select id="sn" aria-label="Номер этапа">'+STAGES.map(x=>'<option value="'+x[0]+'"'+(x[0]===n?' selected':'')+'>'+x[0]+'. '+esc(x[1])+'</option>').join('')+'</select></p><p><input id="st" value="'+esc(v.name||(STAGES.find(x=>x[0]===n)||STAGES[0])[1])+'" placeholder="Название этапа" maxlength="60"></p></div>'
+      +'<div id="sRep"'+(kind==='replay'?'':' hidden')+'><p class="text">В углу появится "Последний реплей" с названием самого нового реплея. Нажатие откроет его на странице "Реплеи". Если реплеев пока нет, останется просто "Последний реплей".</p></div>'
+      +'<div id="sPrem"'+(kind==='premiere'?'':' hidden')+'><p><input id="sp" value="'+esc(v.ptitle||'Премьера')+'" placeholder="Надпись (например, Премьера · 10 января)" maxlength="60"></p><p><input id="su" value="'+esc(v.url||'')+'" placeholder="Ссылка (необязательно), https://..." maxlength="300"></p></div>'
+      +'<p class="text" id="sm2"></p><button class="btn" id="ss">Сохранить</button></div>';
+    const sync=()=>{const k=$('#sk').value;$('#sStage').hidden=k!=='stage';$('#sRep').hidden=k!=='replay';$('#sPrem').hidden=k!=='premiere'};
+    $('#sk').onchange=sync;
     $('#sn').onchange=()=>{$('#st').value=STAGES.find(x=>x[0]===+$('#sn').value)[1]};
     $('#ss').onclick=async()=>{
-      const name=$('#st').value.trim().slice(0,60);
-      try{await FS.setDoc(ref('settings','stage'),{n:+$('#sn').value,name,updated:FS.serverTimestamp()});$('#sm2').textContent='Сохранено.'}
+      const k=$('#sk').value,name=$('#st').value.trim().slice(0,60),ptitle=$('#sp').value.trim().slice(0,60)||'Премьера',url=$('#su').value.trim().slice(0,300);
+      if(url&&!/^https?:\/\//i.test(url)){$('#sm2').textContent='Ссылка должна начинаться с http:// или https://';return}
+      try{await FS.setDoc(ref('settings','stage'),{kind:k,n:+$('#sn').value,name,ptitle,url,updated:FS.serverTimestamp()});$('#sm2').textContent='Сохранено.'}
       catch(err){$('#sm2').textContent='Не получилось: '+err.message}
     };
   }catch(e){denied()}
