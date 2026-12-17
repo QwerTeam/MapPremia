@@ -587,3 +587,68 @@ main>h2~h2{margin-top:2.2rem}
  .acx-meta{display:none}
  .acx-b{padding:.2rem .8rem .8rem}
 }
+
+/* ===== Победители и церемония ===== */
+.wtag{display:inline-block;align-self:flex-start;background:var(--acc);color:var(--ink);font:800 .72rem var(--f2);letter-spacing:.05em;text-transform:uppercase;padding:.22rem .6rem;border-radius:4px;box-shadow:0 3px 0 #a87a00}
+.premhome{margin:2.6rem 0 0}
+.premhome-h{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.premhome-h h2{margin:1rem 0}
+.pwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:1rem}
+.prem-card{position:relative;border:3px solid var(--acc);border-radius:10px;background:linear-gradient(#171122,#0d0a14);overflow:hidden;min-height:190px;display:flex;align-items:flex-end;isolation:isolate}
+.prem-card.best{min-height:340px;border-width:5px;box-shadow:0 0 0 4px #ffc83d22,0 18px 60px #ffc83d33;margin-top:1.2rem}
+.prem-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.55) saturate(1.1)}
+.prem-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1400 20%,#0d0a14ee)}
+.prem-body{padding:1.1rem 1.2rem;width:100%}
+.prem-kicker{display:inline-block;background:var(--acc);color:var(--ink);font:800 .72rem var(--f2);letter-spacing:.06em;text-transform:uppercase;padding:.2rem .6rem;border-radius:4px;box-shadow:0 3px 0 #a87a00}
+.prem-nom{font:800 clamp(.95rem,1.6vw,1.25rem)/1.15 var(--f1);color:var(--tx);margin:.6rem 0 .2rem;text-shadow:0 2px 0 #000a}
+.prem-name{font:800 clamp(1.4rem,3.4vw,2.4rem)/1.05 var(--f1);color:#fff;text-shadow:0 3px 0 #000a,0 0 22px #ffc83d55;overflow-wrap:anywhere}
+.prem-card.best .prem-body{text-align:center;padding:2rem 1.2rem}
+.prem-card.best .prem-name{font-size:clamp(2rem,7vw,4.6rem);color:var(--acc);text-align:center}
+.prem-card.best .prem-kicker{background:#fff3b0}
+.prem-author{color:#d9dee8;font-weight:600;margin-top:.35rem}
+.prem-tie{color:var(--mute);font-size:.9rem;margin-top:.3rem}
+.prem{position:fixed;inset:0;z-index:260;background:radial-gradient(circle at 50% 30%,#1b1230 0,#0d0a14 70%);display:flex;flex-direction:column;overflow:hidden;touch-action:none}
+html.prem-lock,body.prem-lock{overflow:hidden!important;height:100%}
+.prem-fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.prem-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(.8rem,2.5vw,1.6rem) clamp(1rem,4vw,3rem)}
+.prem-logo{display:inline-flex;align-items:center;gap:.6rem;font:800 clamp(.9rem,2vw,1.2rem) var(--f1);color:var(--acc)}
+.prem-logo img{width:34px;height:34px;image-rendering:pixelated}
+.prem-skip{background:none;border:2px solid #ffffff33;color:#cfd6e4;border-radius:99px;padding:.5rem 1.1rem;font:600 .9rem var(--f2);cursor:pointer}
+.prem-skip:hover{border-color:var(--acc);color:var(--acc)}
+.prem-stage{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;padding:0 clamp(.8rem,3vw,2rem);min-height:0}
+.prem-stage .prem-card{width:min(760px,100%);max-height:100%;overflow:auto}
+.prem-stage .prem-card.best{width:min(920px,100%)}
+.prem-intro{text-align:center;max-width:900px}
+.prem-intro h2{font-size:clamp(2rem,7vw,5rem);color:#fff;margin:.8rem 0;text-shadow:0 4px 0 #000a}
+.prem-intro p{color:var(--mute);font-size:clamp(.95rem,2vw,1.2rem)}
+.prem-end{display:flex;justify-content:center;margin-top:1.4rem}
+.prem-close{font-size:1.05rem}
+.prem-prog{position:relative;z-index:2;height:6px;background:#ffffff14;margin:1rem clamp(1rem,4vw,3rem) 1.2rem;border-radius:99px;overflow:hidden}
+.prem-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9921a,#ffe14d);transition:width .6s ease}
+@keyframes premin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.prem-stage .prem-card.in,.prem-stage .prem-intro.in{animation:premin .55s ease both}
+.nom.wnom{border:3px solid var(--acc);box-shadow:inset 0 0 0 2px #0006;background:#171122}
+.nom.wnom .wtag{position:absolute;top:1rem;left:1rem;z-index:2}
+.nom.wnom .wnomn{display:block;font:700 .78rem var(--f2);color:#ffe9a8;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.25rem;z-index:1}
+.nom.wnom h3{color:#fff}
+.nom.wnom small{opacity:.85}
+.nom.wnom .go{background:var(--acc);color:var(--ink)}
+.nom.wnom::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1400 25%,#0d0a14e6)}
+.nwin{display:flex;gap:1.2rem;align-items:center;border:4px solid var(--acc);border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#171122,#0d0a14);margin:1.2rem 0;padding:0}
+.nwin img{width:min(320px,42%);aspect-ratio:16/9;object-fit:cover;flex:0 0 auto}
+.nwinb{display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.2rem 1.1rem 0;min-width:0}
+.nwinb b{font:800 clamp(1.4rem,3.2vw,2.4rem)/1.1 var(--f1);color:var(--acc);overflow-wrap:anywhere}
+.nwinb span{color:var(--mute)}
+@media(max-width:700px){
+ .premhome-h h2{margin:.6rem 0}
+ .prem-card{min-height:160px}
+ .prem-card.best{min-height:260px}
+ .prem-top{padding:.8rem 1rem}
+ .prem-logo img{width:26px;height:26px}
+ .prem-skip{padding:.4rem .8rem;font-size:.8rem}
+ .nwin{flex-direction:column;align-items:stretch}
+ .nwin img{width:100%;aspect-ratio:16/9}
+ .nwinb{padding:1rem}
+}.prem-final{display:flex;flex-direction:column;align-items:center;width:100%;max-height:100%;overflow:auto}
+.prem-stage .prem-final.in{animation:premin .55s ease both}
+.prem-stage .prem-final .prem-card{width:min(920px,100%)}
