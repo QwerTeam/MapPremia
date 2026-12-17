@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=49';
+import {ready,db,auth,FS,AU} from './fb.js?v=50';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
  {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
@@ -105,7 +105,7 @@ let SHOTS=null;
 async function getShots(){
   if(SHOTS)return SHOTS;
   SHOTS={};
-  try{const r=await fetch('shots.json?v=49');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
+  try{const r=await fetch('shots.json?v=50');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
   return SHOTS;
 }
 async function getEntries(){
