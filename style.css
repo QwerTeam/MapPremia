@@ -115,7 +115,7 @@ h3{font:500 1.2rem var(--f1);margin:2rem 0 1rem}
 .bgc{position:relative;overflow:hidden}
 .bgc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s}
 .bgc img.on{opacity:1}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,5vw,3rem);max-width:640px;margin:2.5rem auto}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;align-items:start;gap:clamp(1.25rem,6vw,4rem);margin:2.5rem 0}
 .stats>div{min-width:0;text-align:center}
 .stats b{display:block;font:800 clamp(2.2rem,6vw,4.5rem)/1 var(--f1);color:var(--acc);text-align:center}
 .stats span{display:block;margin-top:.35rem;color:var(--mute);text-align:center}
