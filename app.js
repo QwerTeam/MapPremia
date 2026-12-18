@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=55';
+import {ready,db,auth,FS,AU} from './fb.js?v=56';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -109,10 +109,10 @@ export const shotList=t=>{
 export const entryImgs=e=>{
   const list=[];
   const add=u=>{const v=String(u||'').trim();if(imgOk(v)&&!list.includes(v))list.push(v)};
+  add(e&&e.img);
   if(Array.isArray(e&&e.imgs))(e.imgs||[]).forEach(add);
   else if(typeof(e&&e.imgs)==='string')String(e.imgs).split(/[\s,]+/).forEach(add);
-  add(e&&e.img);
-  if(e&&typeof e.media==='string')shotList(e.media).forEach(add);
+  if(e&&typeof(e.media)==='string')shotList(e.media).forEach(add);
   return list;
 };
 const mergeNoms=live=>{
@@ -134,13 +134,14 @@ const withTimeout=(p,ms=LIVE_MS)=>new Promise((res,rej)=>{const t=setTimeout(()=
 const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
 const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
 const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
+const CAT_VER=56;
 let CATALOG=null;
 async function getCatalog(){
   if(CATALOG)return CATALOG;
   const c=cacheGet('catalog',600000);
-  if(c&&Array.isArray(c.entries))return CATALOG={ok:true,...c};
+  if(c&&Array.isArray(c.entries)&&Number(c.v)===CAT_VER)return CATALOG={ok:true,...c};
   try{
-    const r=await withTimeout(fetch('catalog.json?v=55'),3000);
+    const r=await withTimeout(fetch('catalog.json?v='+CAT_VER),3000);
     if(r.ok){const d=await withTimeout(r.json(),3000);if(d&&Array.isArray(d.entries)){CATALOG={shots:{},shotsSig:{},nominations:[],ok:true,...d};cacheSet('catalog',CATALOG);return CATALOG}}
   }catch(e){}
   CATALOG={entries:[],shots:{},shotsSig:{},nominations:[],ok:false};
@@ -209,9 +210,9 @@ async function fetchLiveEntries(){
   return out;
 }
 async function getEntries(){
-  const c=cacheGet('entries2',180000);
+  const c=cacheGet('entries56',180000);
   if(Array.isArray(c)&&c.length)return c;
-  const old=cacheAll('entries2'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
+  const old=cacheAll('entries56'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
   const [cat,live]=await Promise.all([getCatalog(),fetchLiveEntries().catch(()=>[])]);
   const shots=cat.shots||{},sigs=cat.shotsSig||{},shotsReady=cat.ok!==false&&Object.keys(shots).length>0;
   let out=[];
@@ -233,7 +234,7 @@ async function getEntries(){
     });
   }else out=stale||[];
   out.forEach(o=>{if(!Array.isArray(o.imgs))o.imgs=[]});
-  if(out.length)cacheSet('entries2',out);
+  if(out.length)cacheSet('entries56',out);
   return out.length?out:(stale||[]);
 }
 export async function getResults(force){
