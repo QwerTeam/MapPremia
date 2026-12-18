@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=54';
+import {ready,db,auth,FS,AU} from './fb.js?v=55';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -33,13 +33,21 @@ export const iconOf=n=>imgOk(n.img)?n.img:(ICONS[n.id]||'');
 export const plural=(n,forms)=>{const a=Math.abs(n)%100,b=a%10;return forms[(a>10&&a<20)?2:b===1?0:b>=2&&b<=4?1:2]};
 const ar=(dir='r')=>`<svg class="aar ${dir}" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg>`;
 const arExt=`<svg class="aar ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>`;
-const nomTile=(n,ent)=>{const ic=iconOf(n),cv=imgOk(n.bgimg),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(n.bgimg)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
+const nomCover=(n,ent)=>{
+  if(imgOk(n.bgimg))return n.bgimg;
+  const list=(ent||[]).filter(e=>(e.noms||[]).includes(n.id)&&entryImgs(e).length);
+  if(!list.length)return '';
+  list.sort((a,b)=>(((a.noms||[]).length-(b.noms||[]).length)||String(a.id||'').localeCompare(String(b.id||''))));
+  return entryImgs(list[0])[0]||'';
+};
+const covErr=`onerror="this.closest('.nom').classList.remove('hascov');this.remove()"`;
+const nomTile=(n,ent)=>{const ic=iconOf(n),cv=nomCover(n,ent),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(cv)}" alt="" loading="lazy" decoding="async" ${covErr}>`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
 const winTile=(n,ent,ws)=>{
   const w=ws&&ws[0];
   if(!w)return nomTile(n,ent);
-  const e=w.e,cv=entryImgs(e)[0];
+  const e=w.e,cv=entryImgs(e)[0]||nomCover(n,ent);
   const tie=ws.length>1;
-  return `<a class="nom wnom${cv?' hascov':''}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}"><span class="go" aria-hidden="true">${ar()}</span>${cv?`<img class="cov" src="${esc(cv)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="wtag">Победитель</span><span class="wnomn">${esc(n.t)}</span><h3>${esc(e.name)}</h3><small>${esc(e.author||'')}${tie?' · ничья':''}</small></a>`;
+  return `<a class="nom wnom${cv?' hascov':''}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}"><span class="go" aria-hidden="true">${ar()}</span>${cv?`<img class="cov" src="${esc(cv)}" alt="" loading="lazy" decoding="async" ${covErr}>`:''}<span class="wtag">Победитель</span><span class="wnomn">${esc(n.t)}</span><h3>${esc(e.name)}</h3><small>${esc(e.author||'')}${tie?' · ничья':''}</small></a>`;
 };
 const stageInfo=()=>{
   const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
@@ -132,7 +140,7 @@ async function getCatalog(){
   const c=cacheGet('catalog',600000);
   if(c&&Array.isArray(c.entries))return CATALOG={ok:true,...c};
   try{
-    const r=await withTimeout(fetch('catalog.json?v=54'),3000);
+    const r=await withTimeout(fetch('catalog.json?v=55'),3000);
     if(r.ok){const d=await withTimeout(r.json(),3000);if(d&&Array.isArray(d.entries)){CATALOG={shots:{},shotsSig:{},nominations:[],ok:true,...d};cacheSet('catalog',CATALOG);return CATALOG}}
   }catch(e){}
   CATALOG={entries:[],shots:{},shotsSig:{},nominations:[],ok:false};
@@ -228,9 +236,8 @@ async function getEntries(){
   if(out.length)cacheSet('entries2',out);
   return out.length?out:(stale||[]);
 }
-export async function getResults(){
-  const c=cacheGet('results',90000);
-  if(c&&typeof c==='object')return c;
+export async function getResults(force){
+  if(!force){const c=cacheGet('results',90000);if(c&&typeof c==='object')return c}
   if(!ready)return {};
   try{
     const s=await withTimeout(FS.getDocs(FS.collection(db,'results')));
@@ -239,9 +246,8 @@ export async function getResults(){
     return out;
   }catch(e){const old=cacheAll('results');return old&&old.d&&typeof old.d==='object'?old.d:{}}
 }
-export async function getPremiere(){
-  const c=cacheGet('prem',30000);
-  if(c&&typeof c==='object')return c;
+export async function getPremiere(force){
+  if(!force){const c=cacheGet('prem',15000);if(c&&typeof c==='object')return c}
   if(!ready)return {announced:false};
   try{
     const d=await withTimeout(FS.getDoc(FS.doc(db,'settings','premiere')));
@@ -265,8 +271,17 @@ const page=document.body.dataset.page;
 const hid=s=>{let x=0;for(const c of String(s))x=(x*31+c.charCodeAt(0))>>>0;return x.toString(36)};
 let snd=true;try{snd=localStorage.getItem('mp-snd')!=='0'}catch(e){}
 let AC=null;
-const SFX={click:[[260,.05,'square',0],[180,.06,'square',.05]],tick:[[880,.025,'square',0]],pop:[[600,.05,'triangle',0],[900,.08,'triangle',.05]],ok:[[523,.1,'triangle',0],[659,.1,'triangle',.1],[784,.1,'triangle',.2],[1047,.25,'triangle',.3]],err:[[120,.25,'sawtooth',0]]};
-function synth(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime;for(const [f,d,w,s] of SFX[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(k==='tick'?.02:.07,t0+s);g.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(g);g.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.02)}}catch(e){}}
+const SFX={click:[[260,.05,'square',0],[180,.06,'square',.05]],tick:[[880,.025,'square',0]],pop:[[600,.05,'triangle',0],[900,.08,'triangle',.05]],ok:[[523,.1,'triangle',0],[659,.1,'triangle',.1],[784,.1,'triangle',.2],[1047,.25,'triangle',.3]],err:[[120,.25,'sawtooth',0]],boom:[]};
+function synth(k){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const t0=AC.currentTime;if(k==='boom'){
+  const sr=AC.sampleRate,len=Math.max(1,Math.floor(sr*.55)),buf=AC.createBuffer(1,len,sr),d=buf.getChannelData(0);
+  for(let i=0;i<len;i++){const p=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-p,2.4)}
+  const src=AC.createBufferSource();src.buffer=buf;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1100,t0);lp.frequency.exponentialRampToValueAtTime(140,t0+.5);
+  const g=AC.createGain();g.gain.setValueAtTime(.22,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.55);
+  src.connect(lp);lp.connect(g);g.connect(AC.destination);src.start(t0);
+  const o=AC.createOscillator(),og=AC.createGain();o.type='sine';o.frequency.setValueAtTime(72,t0);o.frequency.exponentialRampToValueAtTime(34,t0+.32);og.gain.setValueAtTime(.16,t0);og.gain.exponentialRampToValueAtTime(.0001,t0+.36);o.connect(og);og.connect(AC.destination);o.start(t0);o.stop(t0+.38);
+  return;
+}for(const [f,d,w,s] of SFX[k]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.value=f;g.gain.setValueAtTime(k==='tick'?.02:.07,t0+s);g.gain.exponentialRampToValueAtTime(.0001,t0+s+d);o.connect(g);g.connect(AC.destination);o.start(t0+s);o.stop(t0+s+d+.02)}}catch(e){}}
 export function sfx(k){if(!snd)return;synth(k)}
 
 let sc=100;try{sc=+localStorage.getItem('mlay-scale')||100}catch(e){}
@@ -384,10 +399,11 @@ function initEmbers(){
 }
 initEmbers();
 function premWinnerCard(n,ws,best){
-  const w=ws[0],e=w.e,cover=entryImgs(e)[0]||'';
+  const w=ws[0],e=w.e,cover=entryImgs(e)[0]||'',ic=iconOf(n);
   const names=ws.map(x=>x.e.name).join(' · ');
   const authors=[...new Set(ws.map(x=>String(x.e.author||'').trim()).filter(Boolean))].join(' · ');
-  return `<div class="prem-card${best?' best':''}">${cover?`<img class="prem-cover" src="${esc(cover)}" alt="" loading="${best?'eager':'lazy'}" decoding="async" onerror="this.remove()">`:''}<div class="prem-body"><span class="prem-kicker">${best?'Лучшая карта года':'Победитель номинации'}</span><h2 class="prem-nom">${esc(n.t)}</h2><div class="prem-name">${esc(names)}</div>${authors?`<div class="prem-author">${esc(authors)}</div>`:''}${ws.length>1?'<div class="prem-tie">Ничья по голосам</div>':''}</div></div>`;
+  const ico=ic?`<img class="prem-ico" src="${esc(ic)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">`:'';
+  return `<div class="prem-card${best?' best':''}">${cover?`<img class="prem-cover" src="${esc(cover)}" alt="" loading="${best?'eager':'lazy'}" decoding="async" onerror="this.remove()">`:''}<div class="prem-body"><span class="prem-kicker">${best?'Лучшая карта года':'Победитель номинации'}</span><div class="prem-nomrow">${ico}<h2 class="prem-nom">${esc(n.t)}</h2>${ico}</div><div class="prem-name">${esc(names)}</div>${authors?`<div class="prem-author">${esc(authors)}</div>`:''}${ws.length>1?'<div class="prem-tie">Ничья по голосам</div>':''}</div></div>`;
 }
 function premCeremony(noms,winners){
   const old=document.getElementById('prem');if(old)old.remove();
@@ -407,6 +423,8 @@ function premCeremony(noms,winners){
   const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)};
   fit();addEventListener('resize',fit);
   const PAL=['#ffc83d','#fff3b0','#ffe14d','#ffffff','#ff7ac8','#5bc8ff','#b8f25b'];
+  let lastBoom=0;
+  const boom=()=>{const t=performance.now();if(t-lastBoom<140)return;lastBoom=t;sfx('boom')};
   const burst=(x,y,n)=>{
     const max=MOB?220:420;
     for(let i=0;i<n;i++){
@@ -414,6 +432,7 @@ function premCeremony(noms,winners){
       const a=Math.random()*Math.PI*2,v=(MOB?50:70)+Math.random()*(MOB?180:260),l=.9+Math.random()*1.1;
       parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:120,s:1.5+Math.random()*2.2,c:PAL[Math.random()*PAL.length|0],life:l,max:l});
     }
+    boom();
   };
   const loop=t=>{
     if(!run)return;
@@ -563,7 +582,8 @@ if(page==='replays'){
   else try{FS.onSnapshot(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc')),sn=>draw(sn.docs.map(d=>d.data()).filter(r=>ytId('https://youtu.be/'+r.vid)&&r.title)),()=>draw([]))}catch(e){draw([])}
 }
 if(page==='nominations'){
-  const [noms0,ent,prem0,res0]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
+  const [noms0,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(true),getResults(true)]);
+  let res0=resData||{};
   document.documentElement.classList.add('snap');
   const perNow=()=>innerWidth>800?3:innerWidth>520?2:1;
   let prem=prem0||{announced:false},wins=winnersOf(noms0,ent,res0||{});
@@ -585,11 +605,19 @@ if(page==='nominations'){
   $('#pager').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sfx('click');+b.dataset.i?document.getElementById('pg'+(+b.dataset.i+1)).scrollIntoView({behavior:'smooth'}):scrollTo({top:0,behavior:'smooth'})}});
   addEventListener('resize',()=>{const p=perNow();if(p!==lastPer){lastPer=p;draw(cur)}});
   draw(noms0);
-  if(ready)try{FS.onSnapshot(FS.doc(db,'settings','premiere'),s=>{prem=s.exists()?s.data():{announced:false};const i=$('#nomIntro');if(i)i.textContent=introText();draw(cur)},()=>{})}catch(e){}
-  if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=mergeNoms(sn.docs.map(d=>({id:d.id,...d.data()})));draw(l)},()=>{})}catch(e){}
+  if(ready)try{FS.onSnapshot(FS.doc(db,'settings','premiere'),async s=>{
+    const pm=s.exists()?s.data():{announced:false};
+    const was=!!(prem&&prem.announced);
+    prem=pm;
+    if(prem.announced&&(!was||!Object.keys(res0).length)){try{res0=await getResults(true)}catch(e){}}
+    wins=winnersOf(cur,ent,res0);
+    const i=$('#nomIntro');if(i)i.textContent=introText();
+    draw(cur);
+  },()=>{})}catch(e){}
+  if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=mergeNoms(sn.docs.map(d=>({id:d.id,...d.data()})));wins=winnersOf(l,ent,res0);draw(l)},()=>{})}catch(e){}
 }
 if(page==='nomination'){
-  const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
+  const [noms,ent,prem0]=await Promise.all([getNoms(),getEntries(),getPremiere(true)]);
   const n=noms.find(x=>x.id===new URLSearchParams(location.search).get('id'))||noms[0];
   document.title=n.t+' - МапПремия';
   const seoDesc=n.d||'Номинация МапПремии 2026: участники, скриншоты карт, описания и голосование.';
@@ -617,30 +645,39 @@ if(page==='nomination'){
   addEventListener('resize',centerTabs);
   addEventListener('pageshow',()=>{centerTabs();requestAnimationFrame(centerTabs)});
   const list=ent.filter(e=>(e.noms||[]).includes(n.id));
-  $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div>');
-  if(ready)getPremiere().then(async pm=>{
-    if(!pm||!pm.announced)return;
-    const rr=await getResults(),ws=winnersOf([n],ent,rr)[n.id]||[];
-    if(!ws.length)return;
-    const w=ws[0],cover=entryImgs(w.e)[0]||'';
-    $('#grid').insertAdjacentHTML('beforebegin',`<div class="nwin" style="--c:${esc(n.c)}">${cover?`<img src="${esc(cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<div class="nwinb"><span class="wtag">Победитель номинации</span><b>${esc(w.e.name)}</b><span>${esc(w.e.author||'')} · голосов: ${w.c}</span>${ws.length>1?'<span>Ничья по голосам</span>':''}</div></div>`);
-  }).catch(()=>{});
-  let st='idle',my=null,u=null,res=null,first=true,curList=[];
+  $('#grid').insertAdjacentHTML('beforebegin','<div id="vbar" class="vbar"></div><div id="nwinBox"></div>');
+  let st='idle',my=null,u=null,res=null,first=true,curList=[],announced=!!(prem0&&prem0.announced),resLoaded=false,resBusy=false;
   const MSG={idle:'Голосование ещё не началось.',open:'Голосование идёт до 7 января включительно. В каждой номинации у тебя один голос, пока голосование идёт, его можно изменить.',paused:'Голосование приостановлено. Скоро продолжим.',closed:'Голосование завершено.'};
+  const drawWin=()=>{
+    const box=$('#nwinBox');if(!box)return;
+    const cnt=announced&&st==='closed'&&res&&res.counts?res.counts:null;
+    if(!cnt){box.innerHTML='';return}
+    const top=Math.max(0,...list.map(e=>cnt[e.id]||0));
+    const ws=top>0?list.filter(e=>(cnt[e.id]||0)===top):[];
+    if(!ws.length){box.innerHTML='';return}
+    const w=ws[0],cover=entryImgs(w)[0]||'';
+    box.innerHTML=`<div class="nwin" style="--c:${esc(n.c)}">${cover?`<img src="${esc(cover)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<div class="nwinb"><span class="wtag">Победитель номинации</span><b>${esc(w.name)}</b><span>${esc(w.author||'')} · голосов: ${cnt[w.id]}</span>${ws.length>1?'<span>Ничья по голосам</span>':''}</div></div>`;
+  };
   const draw=()=>{
-    const cnt=st==='closed'&&res&&res.counts?res.counts:null;
+    const cnt=announced&&st==='closed'&&res&&res.counts?res.counts:null;
     const top=cnt?Math.max(0,...list.map(e=>cnt[e.id]||0)):0;
-    $('#vbar').innerHTML=st==='idle'?'':'<b>'+MSG[st]+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
+    const msg=st==='closed'?(announced?'Голосование завершено. Победители объявлены.':'Голосование завершено. Победители будут объявлены 10 января.'):MSG[st];
+    $('#vbar').innerHTML=st==='idle'?'':'<b>'+esc(msg)+'</b>'+(st==='open'&&ready&&!u?'<button class="btn" id="vin" type="button">Войти через Google</button>':'')+(st==='open'&&my?'<span class="vmine">Ты уже проголосовал в этой номинации</span>':'');
     const vin=$('#vin');if(vin)vin.onclick=signInGoogle;
     const vbtn=e=>{if(st==='open'){if(my===e.id)return '<button class="btn ghost" disabled>Твой голос</button>';return `<button class="btn vt" data-id="${esc(e.id)}">${my?'Отдать голос сюда':'Голосовать'}</button>`}
       return st==='paused'?'<button class="btn ghost" disabled>Пауза</button>':''};
     const arr=cnt?[...list].sort((x,y)=>(cnt[y.id]||0)-(cnt[x.id]||0)):list;
     curList=arr;
-    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview${pics[0]?'':' noimg'}" type="button" data-index="${i}" aria-label="Открыть ${esc(e.name)}">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.img').classList.add('noimg');this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
+    $('#grid').innerHTML=arr.length?arr.map((e,i)=>{const win=!!cnt&&top>0&&(cnt[e.id]||0)===top,pics=entryImgs(e);return `<div class="card${win?' win':''}" id="e-${hid(e.id)}" data-entry="${esc(e.id)}" style="--i:${i}"><button class="img preview${pics[0]?'':' noimg'}" type="button" data-index="${i}" aria-label="Открыть ${esc(e.name)}">${pics[0]?`<img src="${esc(pics[0])}" alt="${esc(e.name)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.closest('.img').classList.add('noimg');this.remove()">`:''}</button><div class="t">${win?'<span class="vbadge">Победитель</span>':''}<b>${esc(e.name)}</b><span>${esc(e.author)}</span>${cnt?`<span class="vcount">Голосов: ${cnt[e.id]||0}</span>`:''}${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="acts">${vbtn(e)}<button class="btn view" type="button" data-view="${i}">Смотреть</button><button class="btn ghost sh" data-h="${hid(e.id)}">Поделиться</button></div></div></div>`}).join('')
      :'<p class="text">Участников пока нет.</p>';
     $('#grid').classList.remove('has-hover');
     const hl=location.hash.startsWith('#e-')&&document.getElementById(location.hash.slice(1));if(hl){hl.classList.add('hl');if(first)hl.scrollIntoView({block:'center'})}
     first=false;
+    drawWin();
+    if(st==='closed'&&ready&&!resLoaded&&!resBusy){
+      resBusy=true;
+      FS.getDoc(FS.doc(db,'results',n.id)).then(r=>{res=r.exists()?r.data():null;resLoaded=true;resBusy=false;draw()},()=>{resLoaded=true;resBusy=false;draw()});
+    }
   };
   draw();
   const openCarousel=start=>{
@@ -794,14 +831,21 @@ if(page==='nomination'){
   if(ready){
     AU.onAuthStateChanged(auth,async x=>{u=x;my=null;try{await loadMy()}catch(err){}draw()});
     onVoting(async st2=>{
+      if(st2!==st)resLoaded=false;
       st=st2;
-      if(st==='closed'){if(!res)try{const r=await FS.getDoc(FS.doc(db,'results',n.id));res=r.exists()?r.data():null}catch(err){}}else res=null;
+      if(st!=='closed'){res=null;resLoaded=false}
+      else if(announced)resLoaded=false;
       draw();
     });
+    try{FS.onSnapshot(FS.doc(db,'settings','premiere'),s=>{
+      const ann=!!(s.exists()&&s.data().announced);
+      if(ann!==announced){announced=ann;if(ann)resLoaded=false;draw()}
+    },()=>{})}catch(err){}
   }
 }
 if(page==='voting'){
-  const [noms,ent]=await Promise.all([getNoms(),getEntries()]);
+  const [noms,ent,prem0]=await Promise.all([getNoms(),getEntries(),getPremiere(true)]);
+  let announced=!!(prem0&&prem0.announced);
   const box=$('#vstatus'),resBox=$('#vres'),nomsBox=$('#vnoms');
   if(nomsBox)nomsBox.innerHTML=noms.map(n=>nomTile(n,ent)).join('');
   let cdT=0,u=null,results=null;
@@ -844,12 +888,16 @@ if(page==='voting'){
       const cd=$('#vcd');if(cd)startCd(cd,end);
       renderAuth();
       resBox.innerHTML='';
+    }else if(!announced){
+      box.innerHTML='<h3>Голосование завершено</h3><p>Спасибо всем, кто голосовал! Победители будут объявлены 10 января.</p><p><a class="btn ghost" href="nominations.html">К номинациям</a></p>';
+      resBox.innerHTML='<h2>Победители</h2><p class="text">Победители ещё не объявлены. Они появятся здесь после объявления.</p>';
+      results=null;
     }else{
-      box.innerHTML='<h3>Голосование завершено</h3><p>Спасибо всем, кто голосовал! Победители отмечены в номинациях.</p>';
+      box.innerHTML='<h3>Голосование завершено</h3><p>Спасибо всем, кто голосовал! Победители объявлены.</p>';
       resBox.innerHTML='<h2>Победители</h2><p class="lead">Карты, набравшие больше всего голосов в своих номинациях.</p><div id="vwin"><p class="text">Загружаю результаты…</p></div>';
       if(!results)results=await loadResults();
       const win=$('#vwin');
-      if(vState!=='closed'||!win)return;
+      if(vState!=='closed'||!announced||!win)return;
       if(!Object.keys(results).length){win.innerHTML='<p class="text">Итоги ещё не опубликованы.</p>';return}
       win.innerHTML=`<div class="vres">${noms.map(n=>{
         const r=results[n.id],cnt=(r&&r.counts)||{},rows=ent.filter(e=>(e.noms||[]).includes(n.id)).map(e=>({e,c:cnt[e.id]||0})).sort((x,y)=>y.c-x.c),top=rows.length?rows[0].c:0,wins=top>0?rows.filter(x=>x.c===top):[];
@@ -859,7 +907,11 @@ if(page==='voting'){
   };
   if(ready)AU.onAuthStateChanged(auth,x=>{u=x;renderAuth()});
   if(ready)onVoting(st=>{if(st!=='closed')results=null;draw()});
-  else draw();
+  if(ready)try{FS.onSnapshot(FS.doc(db,'settings','premiere'),s=>{
+    const a=!!(s.exists()&&s.data().announced);
+    if(a!==announced){announced=a;if(!a)results=null;draw()}
+  },()=>{})}catch(e){}
+  if(!ready)draw();
 }
 if(page==='apply'){
   const noms=await getNoms();
@@ -880,16 +932,29 @@ if(page==='apply'){
   const mI=form.elements.media,mPrev=$('#mprev');
   const updMedia=()=>{const l=shotList(mI.value);mPrev.innerHTML=l.length?l.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('bad')"></a>`).join(''):''};
   mI.addEventListener('input',updMedia);
-  if(!ready)ab.innerHTML='<div class="panel auth"><p>Приём заявок ещё не подключён.</p></div>';
-  else AU.onAuthStateChanged(auth,u=>{
-    form.hidden=!u||!done.hidden;
-    if(!u){ab.innerHTML='<div class="panel auth"><h3>Сначала войди</h3><p>Чтобы подать заявку, войди через Google. Так мы защищаемся от спама.</p><button class="btn" id="gin">Войти через Google</button></div>';
+  let curU=null;
+  const appGate=()=>Date.now()>=new Date(2026,11,20).getTime()+864e5
+    ? {t:'Приём заявок закрыт',p:'Заявки принимались до 20 декабря включительно. С 21 декабря новую карту подать уже нельзя.'}
+    : VOTE_ON.has(vState)
+      ? {t:'Приём заявок закрыт',p:'Сейчас проходит второй этап - голосование. Новые заявки больше не принимаются.'}
+      : null;
+  const drawAuth=()=>{
+    const g=appGate();
+    if(g){form.hidden=true;done.hidden=true;ab.innerHTML=`<div class="panel auth" id="applyClosed"><h3>${esc(g.t)}</h3><p>${esc(g.p)}</p><p><a class="btn ghost" href="nominations.html">К номинациям</a></p></div>`;return}
+    form.hidden=!curU||!done.hidden;
+    if(!curU){ab.innerHTML='<div class="panel auth"><h3>Сначала войди</h3><p>Чтобы подать заявку, войди через Google. Так мы защищаемся от спама.</p><button class="btn" id="gin">Войти через Google</button></div>';
       $('#gin').onclick=signInGoogle;}
-    else{ab.innerHTML=`<p class="who">Ты вошёл как <b>${esc(u.email)}</b> <button class="btn ghost" id="gout" type="button">Выйти</button></p>`;$('#gout').onclick=()=>AU.signOut(auth)}
-  });
-  $('#again').onclick=()=>{done.hidden=true;form.hidden=false;msg('');window.scrollTo({top:0,behavior:'smooth'})};
+    else{ab.innerHTML=`<p class="who">Ты вошёл как <b>${esc(curU.email)}</b> <button class="btn ghost" id="gout" type="button">Выйти</button></p>`;$('#gout').onclick=()=>AU.signOut(auth)}
+  };
+  if(!ready)ab.innerHTML='<div class="panel auth"><p>Приём заявок ещё не подключён.</p></div>';
+  else{
+    AU.onAuthStateChanged(auth,u=>{curU=u;drawAuth()});
+    onVoting(()=>drawAuth());
+    if(!appGate()){const ms=new Date(2026,11,20).getTime()+864e5-Date.now()+50;if(ms>0&&ms<2147483647)setTimeout(drawAuth,ms)}
+  }
+  $('#again').onclick=()=>{if(appGate()){drawAuth();return}done.hidden=true;form.hidden=false;msg('');window.scrollTo({top:0,behavior:'smooth'})};
   form.addEventListener('submit',async e=>{
-    e.preventDefault();const f=e.target,fd=new FormData(f),g=(k,m)=>String(fd.get(k)||'').trim().slice(0,m),u=ready&&auth.currentUser;
+    e.preventDefault();if(appGate()){drawAuth();sfx('err');return}const f=e.target,fd=new FormData(f),g=(k,m)=>String(fd.get(k)||'').trim().slice(0,m),u=ready&&auth.currentUser;
     if(!u)return msg('Сначала войди через Google.');
     if(!okHost(g('link',500))){sfx('err');return msg('Нужна ссылка на карту на minecraft-inside.ru')}
     if(!fd.getAll('noms').length){sfx('err');return msg('Выбери хотя бы одну номинацию (максимум 5).')}
@@ -902,30 +967,41 @@ if(page==='apply'){
       try{if((await FS.getDoc(r)).exists())continue}catch(err){}
       try{await FS.setDoc(r,data);ok=true}catch(err){}}
     if(ok){sfx('ok');stamp('Заявка отправлена!');f.reset();upd();dc.textContent='0 / 2000';updMedia();lh.className='hint';lh.textContent='Только ссылка на карту с minecraft-inside.ru';f.hidden=true;done.hidden=false;window.scrollTo({top:0,behavior:'smooth'})}
-    else sfx('err'),msg('Не удалось отправить заявку. Возможно, ты уже подал максимум (5 заявок с одного аккаунта).');
+    else sfx('err'),msg('Не удалось отправить заявку. Возможно, приём заявок уже закрыт или ты подал максимум (5 заявок с одного аккаунта).');
     b.disabled=false;b.textContent='Отправить заявку';
   });
 }
 
 if(page==='home'){
-  const [noms,ent,prem,res]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
+  const [noms,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(true),getResults(true)]);
   const authors=new Set(ent.map(e=>String(e.author||'').trim().toLowerCase()).filter(Boolean)).size;
   const items=[[noms.length,'номинаций'],[ent.length,'карт'],[authors,'авторов']].filter(x=>x[0]>0);
   $('#stats').innerHTML=items.map(([v,l])=>`<div><b data-v="${v}">0</b><span>${l}</span></div>`).join('');
   syncStageBar();
-  if(prem&&prem.announced){
+  let prem=prem0||{announced:false},res=resData||{};
+  const drawHomeWinners=()=>{
+    const old=document.getElementById('premhome');if(old)old.remove();
+    if(!(prem&&prem.announced))return;
     const wins=winnersOf(noms,ent,res||{});
     const bestN=noms.find(n=>n.id==='best');
     const bestW=bestN&&wins[bestN.id]&&wins[bestN.id].length?wins[bestN.id]:null;
     const others=noms.filter(n=>n.id!=='best'&&wins[n.id]&&wins[n.id].length);
-    if(bestW||others.length){
-      $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome"><div class="premhome-h"><h2>Победители</h2><button class="btn ghost" id="premReplay" type="button">Смотреть церемонию</button></div>${others.length?`<div class="pwgrid">${others.map(n=>premWinnerCard(n,wins[n.id],false)).join('')}</div>`:''}${bestW?premWinnerCard(bestN,bestW,true):''}</section>`);
-      $('#premReplay').onclick=()=>premCeremony(noms,wins);
-      let seen=false;try{seen=sessionStorage.getItem('mp-prem')==='1'}catch(e){}
-      if(!seen)setTimeout(()=>premCeremony(noms,wins),700);
-      else{burst(innerWidth*.5,innerHeight*.3,MOB?18:30,110);confetti(30)}
-    }
-  }
+    if(!bestW&&!others.length)return;
+    $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome"><div class="premhome-h"><h2>Победители</h2><button class="btn ghost" id="premReplay" type="button">Смотреть церемонию</button></div>${others.length?`<div class="pwgrid">${others.map(n=>premWinnerCard(n,wins[n.id],false)).join('')}</div>`:''}${bestW?`<div class="pwbest">${premWinnerCard(bestN,bestW,true)}</div>`:''}</section>`);
+    $('#premReplay').onclick=()=>premCeremony(noms,wins);
+    let seen=false;try{seen=sessionStorage.getItem('mp-prem')==='1'}catch(e){}
+    if(!seen)setTimeout(()=>premCeremony(noms,wins),700);
+    else{burst(innerWidth*.5,innerHeight*.3,MOB?18:30,110);confetti(30)}
+  };
+  drawHomeWinners();
+  if(ready)try{FS.onSnapshot(FS.doc(db,'settings','premiere'),async s=>{
+    const pm=s.exists()?s.data():{announced:false};
+    const was=!!(prem&&prem.announced),changed=!!pm.announced!==was;
+    prem=pm;
+    let needRes=false;
+    if(prem.announced&&(changed||!Object.keys(res).length)){needRes=true;try{res=await getResults(true)}catch(e){}}
+    if(changed||needRes)drawHomeWinners();
+  },()=>{})}catch(e){}
   const hn=$('#homeNoms');if(hn)hn.innerHTML=noms.slice(0,6).map(n=>nomTile(n,ent)).join('');
   const still=!FX;
   const io=new IntersectionObserver(es=>es.forEach(x=>{

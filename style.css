@@ -593,19 +593,26 @@ main>h2~h2{margin-top:2.2rem}
 .premhome{margin:2.6rem 0 0}
 .premhome-h{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 .premhome-h h2{margin:1rem 0}
-.pwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1rem;margin-top:1rem}
+.pwgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem;margin-top:1rem;align-items:stretch}
+.pwbest{display:flex;justify-content:center;width:100%}
 .prem-card{position:relative;border:3px solid var(--acc);border-radius:10px;background:linear-gradient(#171122,#0d0a14);overflow:hidden;min-height:190px;display:flex;align-items:flex-end;isolation:isolate}
-.prem-card.best{min-height:340px;border-width:5px;box-shadow:0 0 0 4px #ffc83d22,0 18px 60px #ffc83d33;margin-top:1.2rem}
+.prem-card.best{width:100%;max-width:920px;min-height:340px;border-width:5px;box-shadow:0 0 0 4px #ffc83d22,0 18px 60px #ffc83d33;margin-top:1.2rem}
 .premhome .prem-card.best{width:min(920px,100%);margin:1.4rem auto 0}
 .prem-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.55) saturate(1.1)}
 .prem-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1400 20%,#0d0a14ee)}
-.prem-body{padding:1.1rem 1.2rem;width:100%}
+.prem-body{padding:1.1rem 1.2rem;width:100%;min-width:0}
 .prem-kicker{display:inline-block;background:var(--acc);color:var(--ink);font:800 .72rem var(--f2);letter-spacing:.06em;text-transform:uppercase;padding:.2rem .6rem;border-radius:4px;box-shadow:0 3px 0 #a87a00}
-.prem-nom{font:800 clamp(.95rem,1.6vw,1.25rem)/1.15 var(--f1);color:var(--tx);margin:.6rem 0 .2rem;text-shadow:0 2px 0 #000a}
+.prem-nomrow{display:flex;align-items:center;gap:.5rem;margin:.65rem 0 .15rem;min-width:0}
+.prem-ico{width:clamp(28px,3vw,40px);height:clamp(28px,3vw,40px);object-fit:contain;image-rendering:pixelated;flex:0 0 auto;filter:drop-shadow(0 2px 0 #000a)}
+.prem-nom{font:800 clamp(.95rem,1.6vw,1.25rem)/1.15 var(--f1);color:var(--tx);margin:0;min-width:0;overflow-wrap:anywhere;text-shadow:0 2px 0 #000a}
 .prem-name{font:800 clamp(1.4rem,3.4vw,2.4rem)/1.05 var(--f1);color:#fff;text-shadow:0 3px 0 #000a,0 0 22px #ffc83d55;overflow-wrap:anywhere}
-.prem-card.best .prem-body{text-align:center;padding:2rem 1.2rem}
+.prem-card.best .prem-body{text-align:center;padding:2rem 1.2rem;display:flex;flex-direction:column;align-items:center}
+.prem-card.best .prem-nomrow{justify-content:center}
+.prem-card.best .prem-nom{font-size:clamp(1rem,2.2vw,1.5rem)}
 .prem-card.best .prem-name{font-size:clamp(2rem,7vw,4.6rem);color:var(--acc);text-align:center}
 .prem-card.best .prem-kicker{background:#fff3b0}
+.prem-stage .prem-nomrow{justify-content:center}
+.prem-stage .prem-ico{width:clamp(34px,4.5vw,56px);height:clamp(34px,4.5vw,56px)}
 .prem-author{color:#d9dee8;font-weight:600;margin-top:.35rem}
 .prem-tie{color:var(--mute);font-size:.9rem;margin-top:.3rem}
 .prem{position:fixed;inset:0;z-index:260;background:radial-gradient(circle at 50% 30%,#1b1230 0,#0d0a14 70%);display:flex;flex-direction:column;overflow:hidden;touch-action:none}
