@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=57';
+import {ready,db,auth,FS,AU} from './fb.js?v=58';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -125,7 +125,7 @@ const withTimeout=(p,ms=LIVE_MS)=>new Promise((res,rej)=>{const t=setTimeout(()=
 const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
 const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
 const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
-const CAT_VER=57;
+const CAT_VER=58;
 let CATALOG=null;
 async function getCatalog(){
   if(CATALOG)return CATALOG;
@@ -201,9 +201,9 @@ async function fetchLiveEntries(){
   return out;
 }
 async function getEntries(){
-  const c=cacheGet('entries57',180000);
+  const c=cacheGet('entries58',180000);
   if(Array.isArray(c)&&c.length)return c;
-  const old=cacheAll('entries57'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
+  const old=cacheAll('entries58'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
   const [cat,live]=await Promise.all([getCatalog(),fetchLiveEntries().catch(()=>[])]);
   const shots=cat.shots||{},sigs=cat.shotsSig||{},shotsReady=cat.ok!==false&&Object.keys(shots).length>0;
   let out=[];
@@ -225,7 +225,7 @@ async function getEntries(){
     });
   }else out=stale||[];
   out.forEach(o=>{if(!Array.isArray(o.imgs))o.imgs=[]});
-  if(out.length)cacheSet('entries57',out);
+  if(out.length)cacheSet('entries58',out);
   return out.length?out:(stale||[]);
 }
 export async function getResults(force){
@@ -404,24 +404,32 @@ const fitPremCard=root=>{
   if(!root)return;
   const slide=root.querySelector('.prem-slide')||root;
   const host=slide.closest('.premhome')||slide.closest('.prem')||root;
-  const avail=Math.max(200,Math.min((host.clientWidth||innerWidth)*.94,1760));
+  const avail=Math.max(180,Math.min((host.clientWidth||innerWidth)*.94,1760));
+  const wrapW=Math.max(120,Math.min(avail,slide.clientWidth||avail));
   const name=slide.querySelector('.prem-name');
   if(name){
-    name.style.fontSize='';
+    name.style.fontSize='';name.style.maxWidth='';name.classList.remove('wrap');
     const w=name.getBoundingClientRect().width;
-    if(w>avail){const s=parseFloat(getComputedStyle(name).fontSize)||40;name.style.fontSize=Math.max(15,s*avail/w).toFixed(2)+'px'}
+    if(w>avail){
+      const s=parseFloat(getComputedStyle(name).fontSize)||40,min=Math.max(13,Math.min(24,innerWidth*.0125)),fit=s*avail/w;
+      if(fit>=min)name.style.fontSize=fit.toFixed(2)+'px';
+      else{name.style.fontSize=min.toFixed(2)+'px';name.style.maxWidth=wrapW.toFixed(1)+'px';name.classList.add('wrap')}
+    }
   }
   const row=slide.querySelector('.prem-nomrow'),nom=row&&row.querySelector('.prem-nom');
   if(row&&nom){
-    nom.style.fontSize='';
+    nom.style.fontSize='';nom.style.maxWidth='';nom.classList.remove('wrap');
     const nomW=nom.getBoundingClientRect().width,total=row.getBoundingClientRect().width;
     if(total>avail&&nomW>0){
-      const s=parseFloat(getComputedStyle(nom).fontSize)||28,target=Math.max(40,avail-(total-nomW));
-      if(nomW>target)nom.style.fontSize=Math.max(13,s*target/nomW).toFixed(2)+'px';
+      const s=parseFloat(getComputedStyle(nom).fontSize)||28,icons=total-nomW,target=Math.max(40,wrapW-icons),min=Math.max(11,Math.min(22,innerWidth*.0115)),fit=s*target/nomW;
+      if(nomW>target){
+        if(fit>=min)nom.style.fontSize=fit.toFixed(2)+'px';
+        else{nom.style.fontSize=min.toFixed(2)+'px';nom.style.maxWidth=target.toFixed(1)+'px';nom.classList.add('wrap')}
+      }
     }
   }
 };
-let premHomeTimer=0,premHomeRO=null,premHomeIO=null;
+let premHomeTimer=0,premHomeRO=null;
 function premWinnerCard(n,ws,best){
   const w=ws[0],e=w.e,cover=entryImgs(e)[0]||'',ic=iconOf(n);
   const names=ws.map(x=>x.e.name).join(' · ');
@@ -1005,8 +1013,6 @@ if(page==='home'){
     const old=document.getElementById('premhome');if(old)old.remove();
     if(premHomeTimer){clearTimeout(premHomeTimer);premHomeTimer=0}
     if(premHomeRO){premHomeRO.disconnect();premHomeRO=null}
-    if(premHomeIO){premHomeIO.disconnect();premHomeIO=null}
-    document.documentElement.classList.remove('premhome-show');
     if(!(prem&&prem.announced))return;
     const wins=winnersOf(noms,ent,res||{});
     const bestN=noms.find(n=>n.id==='best');
@@ -1014,9 +1020,8 @@ if(page==='home'){
     const others=noms.filter(n=>n.id!=='best'&&wins[n.id]&&wins[n.id].length);
     if(!bestW&&!others.length)return;
     const seq=[...others.map(n=>({n,ws:wins[n.id],best:false})),...(bestW?[{n:bestN,ws:bestW,best:true}]:[])];
-    $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome" aria-label="Победители"><div class="prem-top"><span class="prem-logo"><img src="favicon.png" width="512" height="512" alt="">МАППРЕМИЯ</span><button class="prem-skip" id="premReplay" type="button">Смотреть церемонию</button></div><div class="premhome-stage" id="premhomeStage" aria-live="polite"></div><div class="prem-prog" aria-hidden="true"><i></i></div></section>`);
+    $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome" aria-label="Победители"><div class="prem-top"><h2 class="prem-h">Победители</h2><button class="prem-skip" id="premReplay" type="button">Смотреть церемонию</button></div><div class="premhome-stage" id="premhomeStage" aria-live="polite"></div><div class="prem-prog" aria-hidden="true"><i></i></div></section>`);
     const sec=$('#premhome'),stage=sec.querySelector('#premhomeStage'),prog=sec.querySelector('.prem-prog i');
-    sec.style.setProperty('--prem-stars',premStars());
     let idx=0;
     const show=()=>{
       if(!document.body.contains(sec))return;
@@ -1030,13 +1035,6 @@ if(page==='home'){
     show();
     sec.querySelector('#premReplay').onclick=()=>{if(premHomeTimer){clearTimeout(premHomeTimer);premHomeTimer=0}premCeremony(noms,wins)};
     if(typeof ResizeObserver!=='undefined'){premHomeRO=new ResizeObserver(()=>fitPremCard(stage));premHomeRO.observe(sec)}
-    if(typeof IntersectionObserver!=='undefined'){
-      premHomeIO=new IntersectionObserver(es=>{
-        const e=es[es.length-1];
-        document.documentElement.classList.toggle('premhome-show',!!(e&&e.isIntersecting&&e.intersectionRatio>=.55));
-      },{threshold:[0,.35,.55,.75,1]});
-      premHomeIO.observe(sec);
-    }
     let seen=false;try{seen=sessionStorage.getItem('mp-prem')==='1'}catch(e){}
     if(!seen)setTimeout(()=>premCeremony(noms,wins),700);
     else{burst(innerWidth*.5,innerHeight*.3,MOB?18:30,110);confetti(30)}

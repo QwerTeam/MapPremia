@@ -46,7 +46,7 @@ h2{font-size:clamp(1.8rem,5vw,3.2rem);margin:3rem 0 1.5rem}
 @media(min-width:701px){
  .home-noms .nom{container-type:inline-size;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:.35rem;padding:1.25rem 1rem 1rem;min-height:0}
  .home-noms .nom .ico{width:clamp(64px,7vw,104px);height:clamp(64px,7vw,104px);margin:.1rem auto .35rem;flex:0 0 auto}
- .home-noms .nom h3{width:100%;margin:0;min-height:5em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(.84rem,1.7vw,1.45rem);font-size:clamp(.8rem,3.2cqi + .2rem,1.45rem);line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
+ .home-noms .nom h3{width:100%;margin:0;min-height:5em;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(.84rem,1.7vw,1.45rem);font-size:clamp(.8rem,3.2cqi + .2rem,1.45rem);line-height:1.3;overflow-wrap:anywhere;hyphens:auto}
  .home-noms .nom .ndesc{width:100%;max-width:none;margin:0;height:3.96em;font-size:clamp(.75rem,2cqi + .35rem,.95rem);line-height:1.32;text-align:center;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
  .home-noms .nom small{margin-top:auto;white-space:nowrap;font-size:clamp(.68rem,1.6cqi + .3rem,.82rem);line-height:1.2}
 }
@@ -613,11 +613,12 @@ html.prem-lock,body.prem-lock{overflow:hidden!important;height:100%}
 
 /* v57: nominations keep the old site background; dark loading-style checkerboard lives on the tiles */
 .nom{background-color:#05040b;background-image:repeating-conic-gradient(#070611 0 25%,#151020 0 50%);background-size:clamp(26px,2.4vw,40px) clamp(26px,2.4vw,40px);background-position:50% 50%;color:var(--tx);align-items:center;text-align:center;box-shadow:inset 0 0 0 1px #ffffff12}
+.nom h3{line-height:1.24}
 .nom::before{display:none}
 .nom.soon{background:var(--bg2);background-image:none}
 .nom.wnom{background-color:#05040b;background-image:repeating-conic-gradient(#080612 0 25%,#181128 0 50%);background-size:clamp(26px,2.4vw,40px) clamp(26px,2.4vw,40px);background-position:50% 50%;border:3px solid var(--acc);box-shadow:inset 0 0 0 2px #0006;color:var(--tx);justify-content:center;gap:.2rem}
 .nom.wnom::after{display:none}
-.nom.wnom .wtag{position:static;order:-3;margin:0 0 .1rem}
+.nom.wnom .wtag{position:static;order:-3;margin:0 0 .1rem;align-self:center}
 .nom.wnom .wnomn{order:-2;margin:0;color:#ffe9a8}
 .nom.wnom .ico{width:clamp(52px,6vw,84px);height:clamp(52px,6vw,84px);margin:0 0 .2rem}
 .nom.wnom h3{color:#fff;margin-top:.15rem}
@@ -626,8 +627,7 @@ html.prem-lock,body.prem-lock{overflow:hidden!important;height:100%}
 
 /* ===== v57: clean full-screen winner reveal (ceremony + home winners) ===== */
 .prem{position:fixed;inset:0;z-index:260;display:flex;flex-direction:column;overflow:hidden;touch-action:none;isolation:isolate;background:radial-gradient(ellipse 22% 15% at 50% 0%,rgba(32,19,58,.28) 0%,rgba(32,19,58,0) 100%),radial-gradient(ellipse 50% 86% at 50% 27%,#151026 0%,#110d1f 26%,#110d1d 44%,#110d1c 58%,#0e0c18 70%,#0d0c15 82%,#0c0b13 94%) #0c0b13}
-.prem::before,.premhome::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--prem-stars,none);background-repeat:no-repeat;opacity:.68}
-.premhome::before{display:none}
+.prem::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--prem-stars,none);background-repeat:no-repeat;opacity:.68}
 .prem-fw{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
 .prem-top,.premhome .prem-top{position:relative;z-index:2;flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(10px,1.91vh,18px) clamp(14px,1.62vw,31px) clamp(3px,.5vh,5px) clamp(16px,2.146vw,41.2px)}
 .prem-logo{position:relative;top:1.5px;display:inline-flex;align-items:center;gap:clamp(6px,.52vw,10px);font:400 clamp(13px,.865vw,16.6px)/1 'MinecraftTen';color:#ffc83d;letter-spacing:.015em;text-transform:uppercase;text-shadow:0 2px 0 #0007;white-space:nowrap}
@@ -648,23 +648,29 @@ html.prem-lock,body.prem-lock{overflow:hidden!important;height:100%}
 .prem-coverwrap.noimg::after{content:"Нет обложки";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font:400 clamp(.7rem,1.1vw,1rem) 'MinecraftTen';letter-spacing:.03em;background:repeating-conic-gradient(#0a0813 0 25%,#151021 0 50%) 0 0/26px 26px}
 .prem-cover{display:block;position:relative;inset:auto;z-index:auto;filter:none;width:100%;height:100%;object-fit:cover;object-position:center}
 .prem-name{display:inline-block;max-width:none;margin-top:clamp(14px,3.02vh,29px);font:400 clamp(1.75rem,4.45vw,5.44rem)/1 'MinecraftTen';letter-spacing:.005em;color:#fff;white-space:nowrap;text-transform:uppercase;text-shadow:0 4px 0 #0008}
-.prem-tie{margin-top:.5rem;color:var(--acc);font:400 clamp(.62rem,.8vw,.95rem)/1.2 'MinecraftTen';letter-spacing:.03em;text-transform:uppercase}
+.prem-tie{margin-top:clamp(16px,2.2vh,22px);color:var(--acc);font:400 clamp(.62rem,.8vw,.95rem)/1.2 'MinecraftTen';letter-spacing:.03em;text-transform:uppercase}
 .prem-slide.best .prem-kicker{color:#ffc83d;text-shadow:0 0 18px #ffc83d55}
 .prem-slide.best .prem-ico{filter:drop-shadow(0 0 12px #ffc83d88) drop-shadow(0 2px 0 #000a)}
 .prem-slide.best .prem-coverwrap{box-shadow:0 0 0 3px #ffc83d,0 0 46px #ffc83d55,0 12px 34px #0007}
 .prem-slide.best .prem-name{text-shadow:0 4px 0 #0008,0 0 28px #ffc83d55}
 .prem-prog{position:relative;z-index:2;flex:none;height:5px;background:#1c1b23;margin:0 clamp(10px,1.55vw,30px) clamp(12px,2.02vh,19px) clamp(8px,.52vw,10px);border-radius:0;overflow:hidden}
 .prem-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#dc9422,#fdeb54);transition:width .6s ease}
-.premhome{position:relative;isolation:isolate;width:auto;margin:2.6rem calc(-1 * clamp(1rem,4vw,3rem)) 0;padding:0;display:flex;flex-direction:column;overflow:hidden;min-height:100vh;min-height:100svh;background:transparent}
-header{transition:opacity .22s ease,transform .22s ease}
-html.premhome-show header{opacity:0;transform:translateY(-10px);pointer-events:none}
-#timer{transition:opacity .22s ease,transform .22s ease}
-html.premhome-show #timer{opacity:0;transform:translateY(10px);pointer-events:none}
-.premhome-stage{overflow:visible;padding-bottom:0}
+.premhome{position:relative;isolation:isolate;width:auto;margin:2.6rem 0 0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:transparent}
+.premhome .prem-top{padding:0;gap:.8rem 1rem}
+.premhome .prem-skip{margin-left:auto}
+.premhome .prem-h{margin:0}
+.premhome-stage{overflow:visible;padding:clamp(14px,2.5vh,26px) 0 0}
+.premhome .prem-panel{padding:0}
+.premhome .prem-panel::before{display:none}
+.premhome .prem-coverwrap{margin-top:clamp(20px,4.6vh,44px)}
+.premhome .prem-name{margin-top:clamp(12px,2.4vh,24px)}
+.premhome .prem-prog{margin:clamp(16px,2.6vh,28px) 0 0}
+.prem-name.wrap{white-space:normal;line-height:1.12;overflow-wrap:anywhere;text-align:center}
+.prem-nom.wrap{white-space:normal;line-height:1.14;text-align:center}
 .prem-slide.in{animation:premin .55s ease both}
 @keyframes premin{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
 @media(max-width:720px){
- .prem-top,.premhome .prem-top{padding:clamp(10px,1.9vh,16px) clamp(12px,3.6vw,20px) 4px clamp(12px,3.6vw,20px)}
+ .prem-top{padding:clamp(10px,1.9vh,16px) clamp(12px,3.6vw,20px) 4px clamp(12px,3.6vw,20px)}
  .prem-logo{font-size:clamp(12px,3.1vw,15px);gap:4px}
  .prem-logo img{width:clamp(20px,6vw,26px)}
  .prem-skip{font-size:clamp(11px,2.9vw,13px);padding:5px clamp(10px,3vw,14px)}
@@ -678,4 +684,19 @@ html.premhome-show #timer{opacity:0;transform:translateY(10px);pointer-events:no
  .prem-coverwrap{width:min(76vw,330px);margin-top:clamp(16px,4.4vh,38px)}
  .prem-name{font-size:clamp(1.4rem,7.2vw,2.9rem);margin-top:clamp(12px,2.8vh,24px)}
  .prem-prog{height:5px;margin:0 clamp(10px,3.2vw,18px) clamp(10px,2vh,16px) 10px}
+ .premhome .prem-top{padding:0;flex-wrap:wrap}
+ .premhome .prem-h{font-size:clamp(1.35rem,6.6vw,2rem)}
+ .premhome-stage{padding:12px 0 0}
+ .premhome .prem-panel{padding:0}
+ .premhome .prem-coverwrap{margin-top:clamp(14px,3vh,28px)}
+ .premhome .prem-name{margin-top:clamp(12px,2.2vh,20px)}
+ .premhome .prem-prog{margin:16px 0 0}
+}
+@media(max-width:700px){
+ .npage .nom.wnom,.noms .nom.wnom{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:.85rem;row-gap:.15rem;align-content:center;align-items:center;justify-items:start;justify-content:initial;text-align:left;padding:.8rem 1rem;gap:.15rem .85rem}
+ .npage .nom.wnom .ico,.noms .nom.wnom .ico{grid-column:1;grid-row:1 / span 4;width:56px;height:56px;margin:0;justify-self:center;align-self:center}
+ .npage .nom.wnom .wtag,.noms .nom.wnom .wtag{grid-column:2;grid-row:1;justify-self:start;align-self:start;margin:0}
+ .npage .nom.wnom .wnomn,.noms .nom.wnom .wnomn{grid-column:2;grid-row:2;justify-self:start;margin:0;text-align:left;font-size:.86rem;line-height:1.25}
+ .npage .nom.wnom h3,.noms .nom.wnom h3{grid-column:2;grid-row:3;width:100%;justify-self:start;align-self:start;margin:.2rem 0 0;padding-bottom:0;text-align:left;font-size:clamp(14px,4.3vw,1.02rem);line-height:1.24}
+ .npage .nom.wnom small,.noms .nom.wnom small{grid-column:2;grid-row:4;justify-self:start;align-self:start;margin:.2rem 0 0;font-size:.78rem;line-height:1.25;text-align:left;opacity:.8}
 }
