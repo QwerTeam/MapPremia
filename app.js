@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=52';
+import {ready,db,auth,FS,AU} from './fb.js?v=53';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
  {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
@@ -55,6 +55,32 @@ export const ytThumb=id=>'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
 export const STAGES=[[1,'Отбор карт'],[2,'Финалисты'],[3,'Голосование аудитории'],[4,'Итоги и победители']];
 const imgOk=u=>/^(https?:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(u||'');
 const safeUrl=u=>/^https?:\/\//i.test(u)?esc(u):'#';
+const isVideoUrl=u=>/^https?:\/\/.+\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i.test(String(u||'').trim());
+const mediaEmbed=(url,title,auto)=>{
+  const id=ytId(url);
+  if(id)return `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?${auto?'autoplay=1&':''}rel=0" title="${esc(title||'Премьера')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  if(isVideoUrl(url))return `<video src="${esc(String(url).trim())}" controls${auto?' autoplay':''} playsinline preload="metadata"></video>`;
+  return '';
+};
+const openPremiere=(url,label)=>{
+  const src=String(url||'').trim();if(!/^https?:\/\//i.test(src))return;
+  const embed=mediaEmbed(src,label,true);
+  if(!embed){window.open(src,'_blank','noopener');return}
+  document.querySelectorAll('.mdl.prem-m').forEach(x=>x.remove());
+  const m=document.createElement('div');m.className='mdl rm prem-m';
+  m.innerHTML=`<div class="rbox" role="dialog" aria-modal="true" aria-label="${esc(label||'Премьера')}"><div class="rframe">${embed}</div><b>${esc(label||'Премьера')}</b><div class="bar"><button class="btn" type="button" id="px">Закрыть</button></div></div>`;
+  document.body.appendChild(m);
+  const x=()=>{m.remove();document.removeEventListener('keydown',kd)},kd=e=>{if(e.key==='Escape')x()};
+  document.addEventListener('keydown',kd);m.querySelector('#px').onclick=x;m.onclick=e=>{if(e.target===m)x()};
+};
+const showPremiereBlock=(label,url)=>{
+  if(page!=='home')return;
+  const host=$('#stagebar')||document.querySelector('.hero');if(!host)return;
+  const old=document.getElementById('premPlayer');if(old)old.remove();
+  const embed=mediaEmbed(url,label,false);if(!embed)return;
+  const kick=!/премьер/i.test(label)?'<span class="prem-kicker">Премьера</span>':'';
+  host.insertAdjacentHTML('beforebegin',`<section class="premplayer" id="premPlayer"><div class="premplayer-h">${kick}${label&&label!=='Премьера'?`<h2>${esc(label)}</h2>`:''}</div><div class="premplayer-box">${embed}</div></section>`);
+};
 const normShot=u=>{
   let v=String(u||'').trim();
   const gd=v.match(/^https?:\/\/(?:drive|docs)\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{10,})/i);
@@ -112,7 +138,7 @@ let SHOTS=null;
 async function getShots(){
   if(SHOTS)return SHOTS;
   SHOTS={};
-  try{const r=await fetch('shots.json?v=52');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
+  try{const r=await fetch('shots.json?v=53');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
   return SHOTS;
 }
 async function getEntries(){
@@ -434,7 +460,13 @@ const applyStage=v=>{
   if(kind==='premiere'){
     const label=String(v.ptitle||'').trim().slice(0,60)||'Премьера';
     const url=String(v.url||'').trim(),href=/^https?:\/\//i.test(url)?url:'';
-    timerSet('<b id="tl">'+esc(label)+'</b>',href,href?'Открыть премьеру':'');
+    const embedded=!!mediaEmbed(href,label,false);
+    timerSet('<b id="tl">'+esc(label)+'</b>',href,href?(embedded?'Смотреть премьеру':'Открыть премьеру'):'');
+    if(href){
+      tmr.onclick=()=>{sfx('click');openPremiere(href,label)};
+      tmr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPremiere(href,label)}};
+    }
+    showPremiereBlock(label,href);
     return;
   }
   const n=Math.min(9,Math.max(1,parseInt(v&&v.n)||1)),nm=String(v&&v.name||'').slice(0,60)||(STAGES.find(x=>x[0]===n)||[])[1]||'';

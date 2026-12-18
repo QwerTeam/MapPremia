@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=52"><link rel="icon" href="favicon.ico?v=52" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=52"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=52"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=52"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=53"><link rel="icon" href="favicon.ico?v=53" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=53"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=53"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=53"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
 <script type="module">
-import {ready,db,auth,FS,AU} from './fb.js?v=52';
-import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=52';
+import {ready,db,auth,FS,AU} from './fb.js?v=53';
+import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=53';
 const $=s=>document.querySelector(s),box=$('#box'),LBL={new:'Новая',approved:'Одобрена',rejected:'Отклонена'};
 const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
@@ -139,11 +139,11 @@ else{
   let authErr='';
   const authMsg=e=>{
     const c=(e&&e.code)||'';
-    const M={'auth/popup-blocked':'Браузер заблокировал окно входа. Нажми "Войти в этом окне".','auth/popup-closed-by-user':'Окно входа закрылось. Попробуй ещё раз или нажми "Войти в этом окне".','auth/cancelled-popup-request':'Окно входа уже открывалось. Попробуй ещё раз.','auth/unauthorized-domain':'Домен сайта не разрешён в Firebase Auth.','auth/operation-not-supported-in-this-environment':'Вход через окно здесь недоступен. Нажми "Войти в этом окне".'};
+    const M={'auth/popup-blocked':'Браузер заблокировал окно входа. Нажми "Войти без всплывающего окна".','auth/popup-closed-by-user':'Окно входа закрылось. Попробуй ещё раз или нажми "Войти без всплывающего окна".','auth/cancelled-popup-request':'Окно входа уже открывалось. Попробуй ещё раз.','auth/unauthorized-domain':'Домен сайта не разрешён в Firebase Auth.','auth/operation-not-supported-in-this-environment':'Вход через окно здесь недоступен. Нажми "Войти без всплывающего окна".'};
     return M[c]||('Не получилось войти: '+((e&&e.message)||c||'неизвестная ошибка'));
   };
   const login=()=>{
-    box.innerHTML='<div class="acard"><b>Вход в админку</b><p class="text">Через Google. Если окно входа сразу закрывается или блокируется браузером, нажми "Войти в этом окне".</p><div class="bar"><button class="btn" id="in">Войти через Google</button><button class="btn ghost" id="inr">Войти в этом окне</button></div><p class="text" id="aerr"></p></div>';
+    box.innerHTML='<div class="acard"><b>Вход в админку</b><p class="text">Через Google. Если обычное окно входа закрывается или не открывается, нажми "Войти без всплывающего окна" - Google откроется на этой же странице.</p><div class="bar"><button class="btn" id="in">Войти через Google</button><button class="btn ghost" id="inr">Войти без всплывающего окна</button></div><p class="text" id="aerr"></p></div>';
     const er=$('#aerr');if(authErr){er.textContent=authErr;authErr=''}
     const go=async()=>{er.textContent='';try{await AU.signInWithRedirect(auth,new AU.GoogleAuthProvider())}catch(e){er.textContent=authMsg(e)}};
     $('#in').onclick=async()=>{
@@ -266,6 +266,13 @@ async function vote(){
       +list.map(n=>{const t=tally[n.id]||{},rows=ent.filter(e=>(e.noms||[]).includes(n.id)).map(e=>({e,c:t[e.id]||0})).sort((x,y)=>y.c-x.c),top=rows.length?rows[0].c:0;
         return '<div class="acard"><b>'+esc(n.t)+'</b>'+(rows.length?rows.map(r=>'<p>'+esc(r.e.name)+': <b>'+r.c+'</b>'+(st==='closed'&&top>0&&r.c===top?' · победитель':'')+'</p>').join(''):'<p class="text">Участников нет.</p>')+'</div>'}).join('');
     const setSt=s=>FS.setDoc(ref('settings','voting'),{status:s,updated:FS.serverTimestamp()});
+    const saveResults=async()=>{
+      const [vs2,ns2]=await Promise.all([FS.getDocs(col('votes')),FS.getDocs(FS.query(col('nominations'),FS.orderBy('order')))]);
+      const names=ns2.docs.filter(d=>!HIDDEN_NOMS.has(d.id));
+      const list2=names.length?names.map(d=>({id:d.id,t:d.data().t})):DEFAULT.map(n=>({id:n.id,t:n.t}));
+      const tally2={};vs2.docs.forEach(d=>{const v=d.data(),t=tally2[v.nom]=tally2[v.nom]||{};t[v.entry]=(t[v.entry]||0)+1});
+      for(const n of list2){const c=tally2[n.id]||{};await FS.setDoc(ref('results',n.id),{counts:c,total:Object.values(c).reduce((a,x)=>a+x,0),at:FS.serverTimestamp()})}
+    };
     el.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{
       const s=b.dataset.s;
       if(s==='refresh')return vote();
@@ -277,16 +284,16 @@ async function vote(){
             await FS.setDoc(ref('settings','premiere'),{announced:false,at:FS.serverTimestamp()});
           }else{
             if(!confirm('Объявить победителей? Голоса подсчитаются заново, на главной запустится церемония с фейерверками, а в номинациях появятся победители.')){b.disabled=false;return}
-            for(const n of list){const c=tally[n.id]||{};await FS.setDoc(ref('results',n.id),{counts:c,total:Object.values(c).reduce((a,x)=>a+x,0),at:FS.serverTimestamp()})}
             await setSt('closed');
+            await saveResults();
             await FS.setDoc(ref('settings','premiere'),{announced:true,at:FS.serverTimestamp()});
           }
           vote();return;
         }
         if(s==='closed'){
           if(!confirm('Закончить голосование? Голоса подсчитаются, результаты станут видны всем.')){b.disabled=false;return}
-          for(const n of list){const c=tally[n.id]||{};await FS.setDoc(ref('results',n.id),{counts:c,total:Object.values(c).reduce((a,x)=>a+x,0),at:FS.serverTimestamp()})}
           await setSt('closed');
+          await saveResults();
         }else if(s==='open'&&st==='closed'){
           if(!confirm('Открыть голосование заново? Голоса сохранятся, результаты снова скроются до следующего закрытия.')){b.disabled=false;return}
           await setSt('open');
@@ -347,13 +354,13 @@ async function stage(){
       +'<p><select id="sk" aria-label="Что показывать в углу"><option value="stage"'+(kind==='stage'?' selected':'')+'>Этап (номер и название)</option><option value="replay"'+(kind==='replay'?' selected':'')+'>Последний реплей</option><option value="premiere"'+(kind==='premiere'?' selected':'')+'>Премьера</option></select></p>'
       +'<div id="sStage"'+(kind==='stage'?'':' hidden')+'><p>В углу будет написано "Этап N · название".</p><p><select id="sn" aria-label="Номер этапа">'+STAGES.map(x=>'<option value="'+x[0]+'"'+(x[0]===n?' selected':'')+'>'+x[0]+'. '+esc(x[1])+'</option>').join('')+'</select></p><p><input id="st" value="'+esc(v.name||(STAGES.find(x=>x[0]===n)||STAGES[0])[1])+'" placeholder="Название этапа" maxlength="60"></p></div>'
       +'<div id="sRep"'+(kind==='replay'?'':' hidden')+'><p class="text">В углу появится "Последний реплей" с названием самого нового реплея. Нажатие откроет его на странице "Реплеи". Если реплеев пока нет, останется просто "Последний реплей".</p></div>'
-      +'<div id="sPrem"'+(kind==='premiere'?'':' hidden')+'><p><input id="sp" value="'+esc(v.ptitle||'Премьера')+'" placeholder="Надпись (например, Премьера · 10 января)" maxlength="60"></p><p><input id="su" value="'+esc(v.url||'')+'" placeholder="Ссылка (необязательно), https://..." maxlength="300"></p></div>'
+      +'<div id="sPrem"'+(kind==='premiere'?'':' hidden')+'><p class="text">На главной появится медиаплеер премьеры, а надпись в углу откроет его. Подойдёт ссылка на YouTube или прямая ссылка на видео (.mp4, .webm).</p><p><input id="spt" value="'+esc(v.ptitle||'Премьера')+'" placeholder="Надпись (например, Премьера · 10 января)" maxlength="60"></p><p><input id="su" value="'+esc(v.url||'')+'" placeholder="Ссылка на YouTube или видео (.mp4, .webm)" maxlength="300"></p></div>'
       +'<p class="text" id="sm2"></p><button class="btn" id="ss">Сохранить</button></div>';
     const sync=()=>{const k=$('#sk').value;$('#sStage').hidden=k!=='stage';$('#sRep').hidden=k!=='replay';$('#sPrem').hidden=k!=='premiere'};
     $('#sk').onchange=sync;
     $('#sn').onchange=()=>{$('#st').value=STAGES.find(x=>x[0]===+$('#sn').value)[1]};
     $('#ss').onclick=async()=>{
-      const k=$('#sk').value,name=$('#st').value.trim().slice(0,60),ptitle=$('#sp').value.trim().slice(0,60)||'Премьера',url=$('#su').value.trim().slice(0,300);
+      const k=$('#sk').value,name=$('#st').value.trim().slice(0,60),ptitle=$('#spt').value.trim().slice(0,60)||'Премьера',url=$('#su').value.trim().slice(0,300);
       if(url&&!/^https?:\/\//i.test(url)){$('#sm2').textContent='Ссылка должна начинаться с http:// или https://';return}
       try{await FS.setDoc(ref('settings','stage'),{kind:k,n:+$('#sn').value,name,ptitle,url,updated:FS.serverTimestamp()});$('#sm2').textContent='Сохранено.'}
       catch(err){$('#sm2').textContent='Не получилось: '+err.message}
