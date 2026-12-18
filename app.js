@@ -1,4 +1,5 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=53';
+import {ready,db,auth,FS,AU} from './fb.js?v=54';
+import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
  {id:'scary',t:'Самая страшная карта',d:'Карта, от которой мурашки по коже. Атмосфера, звуки и моменты, после которых хочется включить свет.',c:'#ff6b5e'},
@@ -119,59 +120,131 @@ const mergeNoms=live=>{
     return (Number(a.order)||1e6)-(Number(b.order)||1e6)||String(a.t||'').localeCompare(String(b.t||''),'ru');
   });
 };
+try{sessionStorage.removeItem('mpc_entries')}catch(e){}
+const LIVE_MS=4200;
+const withTimeout=(p,ms=LIVE_MS)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);Promise.resolve(p).then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)})});
 const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
 const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
 const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
+let CATALOG=null;
+async function getCatalog(){
+  if(CATALOG)return CATALOG;
+  const c=cacheGet('catalog',600000);
+  if(c&&Array.isArray(c.entries))return CATALOG={ok:true,...c};
+  try{
+    const r=await withTimeout(fetch('catalog.json?v=54'),3000);
+    if(r.ok){const d=await withTimeout(r.json(),3000);if(d&&Array.isArray(d.entries)){CATALOG={shots:{},shotsSig:{},nominations:[],ok:true,...d};cacheSet('catalog',CATALOG);return CATALOG}}
+  }catch(e){}
+  CATALOG={entries:[],shots:{},shotsSig:{},nominations:[],ok:false};
+  return CATALOG;
+}
 export async function getNoms(){
   const c=cacheGet('noms');
-  if(Array.isArray(c))return c;
+  if(Array.isArray(c)&&c.length)return c;
   let live=[];
   if(ready)try{
-    const s=await FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')));
+    const s=await withTimeout(FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order'))));
     live=s.docs.map(d=>({id:d.id,...d.data()}));
   }catch(e){}
   if(live.length){const res=mergeNoms(live);cacheSet('noms',res);return res}
   const old=cacheAll('noms');
-  return Array.isArray(old&&old.d)?old.d:mergeNoms(live);
+  if(Array.isArray(old&&old.d)&&old.d.length)return old.d;
+  const cat=await getCatalog();
+  if(Array.isArray(cat.nominations)&&cat.nominations.length)return mergeNoms(cat.nominations);
+  return mergeNoms(live);
 }
-let SHOTS=null;
-async function getShots(){
-  if(SHOTS)return SHOTS;
-  SHOTS={};
-  try{const r=await fetch('shots.json?v=53');if(r.ok)SHOTS=(await r.json())||{}}catch(e){}
-  return SHOTS;
+async function hydrateEntry(o,staticShots){
+  try{
+    const d=await withTimeout(FS.getDoc(FS.doc(db,'entries',o.id)));
+    if(d.exists()){
+      const fd=d.data()||{},im=entryImgs(fd);
+      if(im.length)o.imgs=im;
+      ['name','author','noms','link','desc'].forEach(k=>{if((o[k]==null||o[k]==='')&&fd[k]!=null)o[k]=fd[k]});
+    }
+  }catch(e){}
+  if((!Array.isArray(o.imgs)||!o.imgs.length)&&Array.isArray(staticShots)&&staticShots.length)o.imgs=absShots(staticShots);
+  o._hydrated=true;
+  return o;
+}
+const absShots=a=>(a||[]).map(u=>{try{return new URL(u,location.href).href}catch(e){return u}});
+const fsVal=v=>{
+  if(!v)return '';
+  if('stringValue' in v)return v.stringValue;
+  if('integerValue' in v)return Number(v.integerValue);
+  if('doubleValue' in v)return v.doubleValue;
+  if('booleanValue' in v)return v.booleanValue;
+  if('timestampValue' in v)return v.timestampValue;
+  if('arrayValue' in v)return (v.arrayValue.values||[]).map(fsVal);
+  if('mapValue' in v){const o={};for(const k in (v.mapValue.fields||{}))o[k]=fsVal(v.mapValue.fields[k]);return o}
+  if('nullValue' in v)return null;
+  return '';
+};
+async function fetchLiveEntries(){
+  const {apiKey,projectId}=firebaseConfig||{};
+  if(!ready||!apiKey||!projectId)return [];
+  const base='https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(projectId)+'/databases/(default)/documents/entries';
+  const mask=['name','author','noms','link','desc','imgv'].map(f=>'mask.fieldPaths='+f).join('&');
+  const out=[];let token='',pages=0;
+  while(pages++<10){
+    const url=base+'?'+mask+'&pageSize=300&key='+encodeURIComponent(apiKey)+(token?'&pageToken='+encodeURIComponent(token):'');
+    const r=await withTimeout(fetch(url,{cache:'no-store'}));
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await withTimeout(r.json());
+    (j.documents||[]).forEach(d=>{
+      const o={id:String(d.name||'').split('/').pop()},f=d.fields||{};
+      for(const k in f)o[k]=fsVal(f[k]);
+      out.push(o);
+    });
+    token=j.nextPageToken||'';
+    if(!token)break;
+  }
+  return out;
 }
 async function getEntries(){
-  const c=cacheGet('entries');
-  if(Array.isArray(c))return c;
-  const old=cacheAll('entries'),stale=Array.isArray(old&&old.d)?old.d:null;
-  if(!ready)return stale||[];
-  try{
-    const [snap,shots]=await Promise.all([FS.getDocs(FS.collection(db,'entries')),getShots()]);
-    const out=snap.docs.map(d=>{
-      const e={id:d.id,...d.data()},sh=shots[e.id];
-      if(Array.isArray(sh)&&sh.length)e.imgs=[...new Set([...entryImgs(e),...sh.map(u=>{try{return new URL(u,location.href).href}catch(x){return u}})])];
-      return e;
+  const c=cacheGet('entries2',180000);
+  if(Array.isArray(c)&&c.length)return c;
+  const old=cacheAll('entries2'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
+  const [cat,live]=await Promise.all([getCatalog(),fetchLiveEntries().catch(()=>[])]);
+  const shots=cat.shots||{},sigs=cat.shotsSig||{},shotsReady=cat.ok!==false&&Object.keys(shots).length>0;
+  let out=[];
+  if(live.length){
+    const need=[];
+    out=live.map(e=>{
+      const o={...e};
+      const sh=Array.isArray(shots[o.id])&&shots[o.id].length?shots[o.id]:null;
+      const sig=Number(sigs[o.id]||0),lv=Number(o.imgv||0);
+      if(sh&&lv===sig)o.imgs=absShots(sh);
+      else if(shotsReady||Number(o.imgv||0)>0)need.push({o,sh});
+      return o;
     });
-    if(out.length){cacheSet('entries',out);return out}
-    return stale||[];
-  }catch(e){return stale||[]}
+    if(need.length)await Promise.all(need.map(x=>hydrateEntry(x.o,x.sh)));
+  }else if(Array.isArray(cat.entries)&&cat.entries.length){
+    out=cat.entries.map(e=>{
+      const o={...e},sh=Array.isArray(shots[o.id])?shots[o.id]:[];
+      o.imgs=absShots(Array.isArray(shots[o.id])?shots[o.id]:[]);o._static=true;return o;
+    });
+  }else out=stale||[];
+  out.forEach(o=>{if(!Array.isArray(o.imgs))o.imgs=[]});
+  if(out.length)cacheSet('entries2',out);
+  return out.length?out:(stale||[]);
 }
 export async function getResults(){
   const c=cacheGet('results',90000);
   if(c&&typeof c==='object')return c;
   if(!ready)return {};
-  const noms=await getNoms(),out={};
-  await Promise.all(noms.map(async n=>{try{const r=await FS.getDoc(FS.doc(db,'results',n.id));if(r.exists())out[n.id]=r.data()}catch(e){}}));
-  cacheSet('results',out);
-  return out;
+  try{
+    const s=await withTimeout(FS.getDocs(FS.collection(db,'results')));
+    const out={};s.docs.forEach(d=>{out[d.id]=d.data()});
+    cacheSet('results',out);
+    return out;
+  }catch(e){const old=cacheAll('results');return old&&old.d&&typeof old.d==='object'?old.d:{}}
 }
 export async function getPremiere(){
   const c=cacheGet('prem',30000);
   if(c&&typeof c==='object')return c;
   if(!ready)return {announced:false};
   try{
-    const d=await FS.getDoc(FS.doc(db,'settings','premiere'));
+    const d=await withTimeout(FS.getDoc(FS.doc(db,'settings','premiere')));
     const v=d.exists()?d.data():{announced:false};
     cacheSet('prem',v);
     return v;

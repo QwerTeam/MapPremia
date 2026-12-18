@@ -1,7 +1,7 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=53"><link rel="icon" href="favicon.ico?v=53" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=53"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=53"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=53"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0d0a14"><link rel="preconnect" href="https://www.gstatic.com" crossorigin><link rel="preconnect" href="https://firestore.googleapis.com" crossorigin><link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin><title>Управление - МапПремия</title><link rel="preload" href="minecraft-ten-font-cyrillic.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css?v=54"><link rel="icon" href="favicon.ico?v=54" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=54"><link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=54"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=54"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Управление МапПремией."></head><body data-page="admin"><div id="load" role="status" aria-label="Загрузка"><img class="ldlogo" src="favicon.png" width="512" height="512" alt=""><span class="lddots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div><script>setTimeout(function(){var l=document.getElementById("load");l&&l.remove()},9000)</script><main><h2>Управление</h2><div id="box"></div></main>
 <script type="module">
-import {ready,db,auth,FS,AU} from './fb.js?v=53';
-import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=53';
+import {ready,db,auth,FS,AU} from './fb.js?v=54';
+import {esc,DEFAULT,iconOf,ytId,ytThumb,STAGES,shotList,HIDDEN_NOMS} from './app.js?v=54';
 const $=s=>document.querySelector(s),box=$('#box'),LBL={new:'Новая',approved:'Одобрена',rejected:'Отклонена'};
 const col=n=>FS.collection(db,n),ref=(n,i)=>FS.doc(db,n,i);
 const shrink=src=>new Promise((res,rej)=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const k=Math.min(1,600/im.naturalWidth),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);res(c.toDataURL('image/jpeg',.75))}catch(e){rej(e)}};im.onerror=()=>rej(new Error('load'));im.src=src});
@@ -112,7 +112,7 @@ const saveShots=async(id,title)=>{
     while(list.length>1&&size()>800000)list.pop();
     alert('Скриншоты слишком тяжёлые для одного документа, оставил первые '+list.length+'. Уменьши размер файлов и попробуй снова.');
   }
-  try{await FS.updateDoc(ref('entries',id),{imgs:list,img:list[0]||''});return true}catch(err){alert('Не получилось сохранить скриншоты: '+err.message);return false}
+  try{await FS.updateDoc(ref('entries',id),{imgs:list,img:list[0]||'',imgv:Date.now()});return true}catch(err){alert('Не получилось сохранить скриншоты: '+err.message);return false}
 };
 const editEntry=async(id,fallback)=>{
   let d={};try{d=(await FS.getDoc(ref('entries',id))).data()||{}}catch(err){alert('Не удалось загрузить карту: '+err.message);return false}
@@ -194,7 +194,7 @@ async function apps(){
       if(b.dataset.a==='img'){
         let cur='',curImgs=[];try{const x=await FS.getDoc(ref('entries',id)),d=x.data()||{};cur=d.img||'';curImgs=Array.isArray(d.imgs)?d.imgs:[]}catch(err){}
         const img=await pickImage(a.name,/^https?:/i.test(cur)?cur:'');
-        if(img!==null){const imgs=[img,...curImgs.filter(u=>u!==img)].filter(Boolean).slice(0,6);await FS.updateDoc(ref('entries',id),{img,imgs})}
+        if(img!==null){const imgs=[img,...curImgs.filter(u=>u!==img)].filter(Boolean).slice(0,6);await FS.updateDoc(ref('entries',id),{img,imgs,imgv:Date.now()})}
         return apps();
       }
       if(b.dataset.a==='ok'){let img='';b.textContent='Ищу превью…';
@@ -203,7 +203,7 @@ async function apps(){
         if(!ok){img=await pickImage(a.name,img);if(img===null)img=''}
         if(!/^(https?:\/\/|data:image\/)/i.test(img))img='';
         const imgs=[...new Set([...(img?[img]:[]),...mediaShots(a.media)])].slice(0,6);
-        await FS.setDoc(ref('entries',id),{name:a.name,author:a.author,link:a.link,noms:a.noms||[],desc:a.desc||'',img:imgs[0]||'',imgs});await FS.updateDoc(ref('applications',id),{status:'approved'})}
+        await FS.setDoc(ref('entries',id),{name:a.name,author:a.author,link:a.link,noms:a.noms||[],desc:a.desc||'',img:imgs[0]||'',imgs,imgv:Date.now()});await FS.updateDoc(ref('applications',id),{status:'approved'})}
       else{
         const reason=prompt('Причина отклонения (необязательно):','');
         if(reason===null){b.disabled=false;return}
