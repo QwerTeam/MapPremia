@@ -588,78 +588,20 @@ main>h2~h2{margin-top:2.2rem}
  .acx-b{padding:.2rem .8rem .8rem}
 }
 
-/* ===== Победители и церемония ===== */
+/* ===== Победители и церемония (legacy helpers; v57 see below) ===== */
 .wtag{display:inline-block;align-self:flex-start;background:var(--acc);color:var(--ink);font:800 .72rem var(--f2);letter-spacing:.05em;text-transform:uppercase;padding:.22rem .6rem;border-radius:4px;box-shadow:0 3px 0 #a87a00}
-.premhome{margin:2.6rem 0 0}
-.premhome-h{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.premhome-h h2{margin:1rem 0}
-.pwgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1.1rem;margin-top:1rem;align-items:stretch}
-.pwbest{display:flex;justify-content:center;width:100%}
-.prem-card{position:relative;border:3px solid var(--acc);border-radius:10px;background:linear-gradient(#171122,#0d0a14);overflow:hidden;min-height:190px;display:flex;align-items:flex-end;isolation:isolate}
-.prem-card.best{width:100%;max-width:920px;min-height:340px;border-width:5px;box-shadow:0 0 0 4px #ffc83d22,0 18px 60px #ffc83d33;margin-top:1.2rem}
-.premhome .prem-card.best{width:min(920px,100%);margin:1.4rem auto 0}
-.prem-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;filter:brightness(.55) saturate(1.1)}
-.prem-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1400 20%,#0d0a14ee)}
-.prem-body{padding:1.1rem 1.2rem;width:100%;min-width:0}
-.prem-kicker{display:inline-block;background:var(--acc);color:var(--ink);font:800 .72rem var(--f2);letter-spacing:.06em;text-transform:uppercase;padding:.2rem .6rem;border-radius:4px;box-shadow:0 3px 0 #a87a00}
-.prem-nomrow{display:flex;align-items:center;gap:.5rem;margin:.65rem 0 .15rem;min-width:0}
-.prem-ico{width:clamp(28px,3vw,40px);height:clamp(28px,3vw,40px);object-fit:contain;image-rendering:pixelated;flex:0 0 auto;filter:drop-shadow(0 2px 0 #000a)}
-.prem-nom{font:800 clamp(.95rem,1.6vw,1.25rem)/1.15 var(--f1);color:var(--tx);margin:0;min-width:0;overflow-wrap:anywhere;text-shadow:0 2px 0 #000a}
-.prem-name{font:800 clamp(1.4rem,3.4vw,2.4rem)/1.05 var(--f1);color:#fff;text-shadow:0 3px 0 #000a,0 0 22px #ffc83d55;overflow-wrap:anywhere}
-.prem-card.best .prem-body{text-align:center;padding:2rem 1.2rem;display:flex;flex-direction:column;align-items:center}
-.prem-card.best .prem-nomrow{justify-content:center}
-.prem-card.best .prem-nom{font-size:clamp(1rem,2.2vw,1.5rem)}
-.prem-card.best .prem-name{font-size:clamp(2rem,7vw,4.6rem);color:var(--acc);text-align:center}
-.prem-card.best .prem-kicker{background:#fff3b0}
-.prem-stage .prem-nomrow{justify-content:center}
-.prem-stage .prem-ico{width:clamp(34px,4.5vw,56px);height:clamp(34px,4.5vw,56px)}
-.prem-author{color:#d9dee8;font-weight:600;margin-top:.35rem}
-.prem-tie{color:var(--mute);font-size:.9rem;margin-top:.3rem}
-.prem{position:fixed;inset:0;z-index:260;background:radial-gradient(circle at 50% 30%,#1b1230 0,#0d0a14 70%);display:flex;flex-direction:column;overflow:hidden;touch-action:none}
 html.prem-lock,body.prem-lock{overflow:hidden!important;height:100%}
-.prem-fw{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.prem-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(.8rem,2.5vw,1.6rem) clamp(1rem,4vw,3rem)}
-.prem-logo{display:inline-flex;align-items:center;gap:.6rem;font:800 clamp(.9rem,2vw,1.2rem) var(--f1);color:var(--acc)}
-.prem-logo img{width:34px;height:34px;image-rendering:pixelated}
-.prem-skip{background:none;border:2px solid #ffffff33;color:#cfd6e4;border-radius:99px;padding:.5rem 1.1rem;font:600 .9rem var(--f2);cursor:pointer}
-.prem-skip:hover{border-color:var(--acc);color:var(--acc)}
-.prem-stage{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;padding:0 clamp(.8rem,3vw,2rem);min-height:0}
-.prem-stage .prem-card{width:min(760px,100%);max-height:100%;overflow:auto}
-.prem-stage .prem-card.best{width:min(920px,100%)}
-.prem-intro{text-align:center;max-width:900px}
-.prem-intro h2{font-size:clamp(2rem,7vw,5rem);color:#fff;margin:.8rem 0;text-shadow:0 4px 0 #000a}
-.prem-intro p{color:var(--mute);font-size:clamp(.95rem,2vw,1.2rem)}
-.prem-end{display:flex;justify-content:center;margin-top:1.4rem}
-.prem-close{font-size:1.05rem}
-.prem-prog{position:relative;z-index:2;height:6px;background:#ffffff14;margin:1rem clamp(1rem,4vw,3rem) 1.2rem;border-radius:99px;overflow:hidden}
-.prem-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9921a,#ffe14d);transition:width .6s ease}
 @keyframes premin{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
-.prem-stage .prem-card.in,.prem-stage .prem-intro.in{animation:premin .55s ease both}
-.nom.wnom{border:3px solid var(--acc);box-shadow:inset 0 0 0 2px #0006;background:#171122}
-.nom.wnom .wtag{position:absolute;top:1rem;left:1rem;z-index:2}
-.nom.wnom .wnomn{display:block;font:700 .78rem var(--f2);color:#ffe9a8;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.25rem;z-index:1}
-.nom.wnom h3{color:#fff}
-.nom.wnom small{opacity:.85}
-.nom.wnom .go{background:var(--acc);color:var(--ink)}
-.nom.wnom::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0d0a1400 25%,#0d0a14e6)}
 .nwin{display:flex;gap:1.2rem;align-items:center;border:4px solid var(--acc);border-radius:12px;overflow:hidden;background:linear-gradient(90deg,#171122,#0d0a14);margin:1.2rem 0;padding:0}
 .nwin img{width:min(320px,42%);aspect-ratio:16/9;object-fit:cover;flex:0 0 auto}
 .nwinb{display:flex;flex-direction:column;gap:.3rem;padding:1.1rem 1.2rem 1.1rem 0;min-width:0}
 .nwinb b{font:800 clamp(1.4rem,3.2vw,2.4rem)/1.1 var(--f1);color:var(--acc);overflow-wrap:anywhere}
 .nwinb span{color:var(--mute)}
 @media(max-width:700px){
- .premhome-h h2{margin:.6rem 0}
- .prem-card{min-height:160px}
- .prem-card.best{min-height:260px}
- .prem-top{padding:.8rem 1rem}
- .prem-logo img{width:26px;height:26px}
- .prem-skip{padding:.4rem .8rem;font-size:.8rem}
  .nwin{flex-direction:column;align-items:stretch}
  .nwin img{width:100%;aspect-ratio:16/9}
  .nwinb{padding:1rem}
-}.prem-final{display:flex;flex-direction:column;align-items:center;width:100%;max-height:100%;overflow:auto}
-.prem-stage .prem-final.in{animation:premin .55s ease both}
-.prem-stage .prem-final .prem-card{width:min(920px,100%)}
+}
 /* ===== Медиаплеер премьеры ===== */
 .premplayer{margin:1.8rem 0 0;background:linear-gradient(180deg,#171122,#0d0a14);border:3px solid var(--line);border-radius:10px;padding:1rem;box-shadow:0 4px 0 #0006}
 .premplayer-h{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.8rem}
@@ -669,7 +611,71 @@ html.prem-lock,body.prem-lock{overflow:hidden!important;height:100%}
 .rframe video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
 @media(max-width:700px){.premplayer{padding:.6rem;margin:1rem 0 0}}
 
-/* v56: old checkered background on nominations, darker than loading screen */
-body[data-page="nominations"]{background-color:#020205;background-image:repeating-conic-gradient(#020206 0 25%,#130d22 0 50%);background-position:50% 50%;background-size:clamp(40px,4.55vw,54px) clamp(40px,4.55vw,54px);background-attachment:fixed}
-body[data-page="nominations"] .sitebg{display:none}
-body[data-page="nominations"] .nom{background-color:#070511;background-image:repeating-conic-gradient(#05040b 0 25%,#140e24 0 50%);background-size:48px 48px}
+/* v57: nominations keep the old site background; dark loading-style checkerboard lives on the tiles */
+.nom{background-color:#05040b;background-image:repeating-conic-gradient(#070611 0 25%,#151020 0 50%);background-size:clamp(26px,2.4vw,40px) clamp(26px,2.4vw,40px);background-position:50% 50%;color:var(--tx);align-items:center;text-align:center;box-shadow:inset 0 0 0 1px #ffffff12}
+.nom::before{display:none}
+.nom.soon{background:var(--bg2);background-image:none}
+.nom.wnom{background-color:#05040b;background-image:repeating-conic-gradient(#080612 0 25%,#181128 0 50%);background-size:clamp(26px,2.4vw,40px) clamp(26px,2.4vw,40px);background-position:50% 50%;border:3px solid var(--acc);box-shadow:inset 0 0 0 2px #0006;color:var(--tx);justify-content:center;gap:.2rem}
+.nom.wnom::after{display:none}
+.nom.wnom .wtag{position:static;order:-3;margin:0 0 .1rem}
+.nom.wnom .wnomn{order:-2;margin:0;color:#ffe9a8}
+.nom.wnom .ico{width:clamp(52px,6vw,84px);height:clamp(52px,6vw,84px);margin:0 0 .2rem}
+.nom.wnom h3{color:#fff;margin-top:.15rem}
+.nom.wnom small{opacity:.85}
+.nom.wnom .go{background:var(--acc);color:var(--ink)}
+
+/* ===== v57: clean full-screen winner reveal (ceremony + home winners) ===== */
+.prem{position:fixed;inset:0;z-index:260;display:flex;flex-direction:column;overflow:hidden;touch-action:none;isolation:isolate;background:radial-gradient(ellipse 22% 15% at 50% 0%,rgba(32,19,58,.28) 0%,rgba(32,19,58,0) 100%),radial-gradient(ellipse 50% 86% at 50% 27%,#151026 0%,#110d1f 26%,#110d1d 44%,#110d1c 58%,#0e0c18 70%,#0d0c15 82%,#0c0b13 94%) #0c0b13}
+.prem::before,.premhome::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:var(--prem-stars,none);background-repeat:no-repeat;opacity:.68}
+.premhome::before{display:none}
+.prem-fw{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+.prem-top,.premhome .prem-top{position:relative;z-index:2;flex:none;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:clamp(10px,1.91vh,18px) clamp(14px,1.62vw,31px) clamp(3px,.5vh,5px) clamp(16px,2.146vw,41.2px)}
+.prem-logo{position:relative;top:1.5px;display:inline-flex;align-items:center;gap:clamp(6px,.52vw,10px);font:400 clamp(13px,.865vw,16.6px)/1 'MinecraftTen';color:#ffc83d;letter-spacing:.015em;text-transform:uppercase;text-shadow:0 2px 0 #0007;white-space:nowrap}
+.prem-logo img{width:clamp(22px,1.56vw,30px);height:auto;image-rendering:pixelated;display:block}
+.prem-skip{position:relative;top:.8px;background:transparent;border:1px solid #ffffff30;color:#e9ecf2;border-radius:999px;padding:5px clamp(12px,.84vw,16px);font:600 clamp(12px,.89vw,17px)/1.05 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;transition:border-color .2s,color .2s,background .2s;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.prem-skip:hover,.prem-skip:focus-visible{border-color:var(--acc);color:var(--acc);background:#ffc83d10}
+.prem-stage,.premhome-stage{position:relative;z-index:2;flex:1;display:flex;align-items:flex-start;justify-content:center;padding:0 clamp(12px,2vw,32px);min-height:0;overflow:hidden}
+.prem-slide{width:100%;display:flex;justify-content:center;min-width:0}
+.prem-panel{position:relative;z-index:0;width:100%;max-width:1600px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(12px,2.67vh,26px) 0 clamp(24px,8.95vh,85px)}
+.prem-panel::before{content:"";position:absolute;z-index:-1;left:50%;top:0;bottom:0;transform:translateX(-50%);width:min(42.3vw,812px);background:linear-gradient(90deg,#0c0b13 0%,#0c0b13 26%,rgba(12,11,19,.86) 32%,rgba(12,11,19,.65) 40%,rgba(12,11,19,.5) 50%,rgba(12,11,19,.42) 58%,rgba(12,11,19,.26) 65%,rgba(12,11,19,.1) 72%,rgba(12,11,19,0) 77%)}
+.prem-panel>*{position:relative;z-index:1}
+.prem-kicker{display:block;background:none;padding:0;border-radius:0;box-shadow:none;color:#fff;font:400 clamp(.62rem,1.14vw,1.4rem)/1.2 'MinecraftTen';letter-spacing:0;text-transform:uppercase;text-shadow:0 2px 0 #0007}
+.prem-nomrow{display:flex;align-items:center;justify-content:center;gap:clamp(8px,.63vw,12px);width:max-content;max-width:none;margin:clamp(4px,.64vh,7px) clamp(0px,.26vw,5px) 0 0}
+.prem .prem-ico,.premhome .prem-ico,.prem-stage .prem-ico{width:clamp(26px,2.25vw,43.2px);height:clamp(26px,2.25vw,43.2px);object-fit:contain;image-rendering:pixelated;flex:0 0 auto;filter:drop-shadow(0 2px 0 #000a)}
+.prem-nom{display:block;font:400 clamp(1.25rem,2.815vw,3.4rem)/1.2 'MinecraftTen';color:#fff;margin:0;min-width:0;white-space:nowrap;text-transform:uppercase;text-shadow:0 3px 0 #0008;overflow-wrap:normal}
+.prem-nom::before{display:none;content:none}
+.prem-coverwrap{position:relative;flex:none;width:min(72vw,clamp(180px,23.55vw,452px));aspect-ratio:452/284;margin-top:clamp(20px,9.45vh,89px);background:#090812;overflow:hidden;box-shadow:0 8px 30px #0006}
+.prem-coverwrap.noimg::after{content:"Нет обложки";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mute);font:400 clamp(.7rem,1.1vw,1rem) 'MinecraftTen';letter-spacing:.03em;background:repeating-conic-gradient(#0a0813 0 25%,#151021 0 50%) 0 0/26px 26px}
+.prem-cover{display:block;position:relative;inset:auto;z-index:auto;filter:none;width:100%;height:100%;object-fit:cover;object-position:center}
+.prem-name{display:inline-block;max-width:none;margin-top:clamp(14px,3.02vh,29px);font:400 clamp(1.75rem,4.45vw,5.44rem)/1 'MinecraftTen';letter-spacing:.005em;color:#fff;white-space:nowrap;text-transform:uppercase;text-shadow:0 4px 0 #0008}
+.prem-tie{margin-top:.5rem;color:var(--acc);font:400 clamp(.62rem,.8vw,.95rem)/1.2 'MinecraftTen';letter-spacing:.03em;text-transform:uppercase}
+.prem-slide.best .prem-kicker{color:#ffc83d;text-shadow:0 0 18px #ffc83d55}
+.prem-slide.best .prem-ico{filter:drop-shadow(0 0 12px #ffc83d88) drop-shadow(0 2px 0 #000a)}
+.prem-slide.best .prem-coverwrap{box-shadow:0 0 0 3px #ffc83d,0 0 46px #ffc83d55,0 12px 34px #0007}
+.prem-slide.best .prem-name{text-shadow:0 4px 0 #0008,0 0 28px #ffc83d55}
+.prem-prog{position:relative;z-index:2;flex:none;height:5px;background:#1c1b23;margin:0 clamp(10px,1.55vw,30px) clamp(12px,2.02vh,19px) clamp(8px,.52vw,10px);border-radius:0;overflow:hidden}
+.prem-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#dc9422,#fdeb54);transition:width .6s ease}
+.premhome{position:relative;isolation:isolate;width:auto;margin:2.6rem calc(-1 * clamp(1rem,4vw,3rem)) 0;padding:0;display:flex;flex-direction:column;overflow:hidden;min-height:100vh;min-height:100svh;background:transparent}
+header{transition:opacity .22s ease,transform .22s ease}
+html.premhome-show header{opacity:0;transform:translateY(-10px);pointer-events:none}
+#timer{transition:opacity .22s ease,transform .22s ease}
+html.premhome-show #timer{opacity:0;transform:translateY(10px);pointer-events:none}
+.premhome-stage{overflow:visible;padding-bottom:0}
+.prem-slide.in{animation:premin .55s ease both}
+@keyframes premin{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+@media(max-width:720px){
+ .prem-top,.premhome .prem-top{padding:clamp(10px,1.9vh,16px) clamp(12px,3.6vw,20px) 4px clamp(12px,3.6vw,20px)}
+ .prem-logo{font-size:clamp(12px,3.1vw,15px);gap:4px}
+ .prem-logo img{width:clamp(20px,6vw,26px)}
+ .prem-skip{font-size:clamp(11px,2.9vw,13px);padding:5px clamp(10px,3vw,14px)}
+ .prem-stage,.premhome-stage{padding:0 12px;overflow:visible}
+ .prem-panel{padding:clamp(12px,2.8vh,24px) 0 clamp(22px,6.5vh,48px)}
+ .prem-panel::before{width:94vw;left:50%;background:linear-gradient(180deg,#0c0b13 0%,rgba(12,11,19,.88) 58%,rgba(12,11,19,.42) 82%,rgba(12,11,19,0) 100%)}
+ .prem-kicker{font-size:clamp(.56rem,2.55vw,.82rem)}
+ .prem-nomrow{gap:8px;margin-top:6px}
+ .prem .prem-ico,.premhome .prem-ico,.prem-stage .prem-ico{width:clamp(22px,6.4vw,34px);height:clamp(22px,6.4vw,34px)}
+ .prem-nom{font-size:clamp(.95rem,4.2vw,1.55rem)}
+ .prem-coverwrap{width:min(76vw,330px);margin-top:clamp(16px,4.4vh,38px)}
+ .prem-name{font-size:clamp(1.4rem,7.2vw,2.9rem);margin-top:clamp(12px,2.8vh,24px)}
+ .prem-prog{height:5px;margin:0 clamp(10px,3.2vw,18px) clamp(10px,2vh,16px) 10px}
+}

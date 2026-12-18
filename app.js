@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=56';
+import {ready,db,auth,FS,AU} from './fb.js?v=57';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -33,21 +33,12 @@ export const iconOf=n=>imgOk(n.img)?n.img:(ICONS[n.id]||'');
 export const plural=(n,forms)=>{const a=Math.abs(n)%100,b=a%10;return forms[(a>10&&a<20)?2:b===1?0:b>=2&&b<=4?1:2]};
 const ar=(dir='r')=>`<svg class="aar ${dir}" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.5 2.5 11 8l-5.5 5.5"/></svg>`;
 const arExt=`<svg class="aar ext" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"/></svg>`;
-const nomCover=(n,ent)=>{
-  if(imgOk(n.bgimg))return n.bgimg;
-  const list=(ent||[]).filter(e=>(e.noms||[]).includes(n.id)&&entryImgs(e).length);
-  if(!list.length)return '';
-  list.sort((a,b)=>(((a.noms||[]).length-(b.noms||[]).length)||String(a.id||'').localeCompare(String(b.id||''))));
-  return entryImgs(list[0])[0]||'';
-};
-const covErr=`onerror="this.closest('.nom').classList.remove('hascov');this.remove()"`;
-const nomTile=(n,ent)=>{const ic=iconOf(n),cv=nomCover(n,ent),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom${cv?' hascov':''}" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}">${cv?`<img class="cov" src="${esc(cv)}" alt="" loading="lazy" decoding="async" ${covErr}>`:''}<span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
+const nomTile=(n,ent)=>{const ic=iconOf(n),cnt=ent.filter(e=>(e.noms||[]).includes(n.id)).length;return `<a class="nom" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}"><span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<h3>${esc(n.t)}</h3>${n.d?`<p class="ndesc">${esc(n.d)}</p>`:''}<small>${cnt?cnt+' '+plural(cnt,['участник','участника','участников']):'пока нет участников'} · открыть</small></a>`};
 const winTile=(n,ent,ws)=>{
   const w=ws&&ws[0];
   if(!w)return nomTile(n,ent);
-  const e=w.e,cv=entryImgs(e)[0]||nomCover(n,ent);
-  const tie=ws.length>1;
-  return `<a class="nom wnom${cv?' hascov':''}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}"><span class="go" aria-hidden="true">${ar()}</span>${cv?`<img class="cov" src="${esc(cv)}" alt="" loading="lazy" decoding="async" ${covErr}>`:''}<span class="wtag">Победитель</span><span class="wnomn">${esc(n.t)}</span><h3>${esc(e.name)}</h3><small>${esc(e.author||'')}${tie?' · ничья':''}</small></a>`;
+  const e=w.e,ic=iconOf(n),tie=ws.length>1;
+  return `<a class="nom wnom" data-fx="${esc(n.id)}" style="--c:${esc(n.c)}" href="nomination.html?id=${encodeURIComponent(n.id)}"><span class="go" aria-hidden="true">${ar()}</span>${ic?`<img class="ico" src="${esc(ic)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}<span class="wtag">Победитель</span><span class="wnomn">${esc(n.t)}</span><h3>${esc(e.name)}</h3><small>${esc(e.author||'')}${tie?' · ничья':''}</small></a>`;
 };
 const stageInfo=()=>{
   const now=Date.now(),day=864e5,dt=s=>new Date(s+'T00:00:00').getTime();
@@ -134,7 +125,7 @@ const withTimeout=(p,ms=LIVE_MS)=>new Promise((res,rej)=>{const t=setTimeout(()=
 const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
 const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
 const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
-const CAT_VER=56;
+const CAT_VER=57;
 let CATALOG=null;
 async function getCatalog(){
   if(CATALOG)return CATALOG;
@@ -210,9 +201,9 @@ async function fetchLiveEntries(){
   return out;
 }
 async function getEntries(){
-  const c=cacheGet('entries56',180000);
+  const c=cacheGet('entries57',180000);
   if(Array.isArray(c)&&c.length)return c;
-  const old=cacheAll('entries56'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
+  const old=cacheAll('entries57'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
   const [cat,live]=await Promise.all([getCatalog(),fetchLiveEntries().catch(()=>[])]);
   const shots=cat.shots||{},sigs=cat.shotsSig||{},shotsReady=cat.ok!==false&&Object.keys(shots).length>0;
   let out=[];
@@ -234,7 +225,7 @@ async function getEntries(){
     });
   }else out=stale||[];
   out.forEach(o=>{if(!Array.isArray(o.imgs))o.imgs=[]});
-  if(out.length)cacheSet('entries56',out);
+  if(out.length)cacheSet('entries57',out);
   return out.length?out:(stale||[]);
 }
 export async function getResults(force){
@@ -399,12 +390,43 @@ function initEmbers(){
   document.body.appendChild(em);
 }
 initEmbers();
+const premStars=()=>{
+  let seed=20260110,out=[];
+  const rnd=()=>{seed=(seed*48271)%2147483647;return seed/2147483647};
+  const cols=[[255,255,255],[214,226,255],[255,190,225],[255,255,255],[180,220,255],[255,232,170],[255,255,255]];
+  for(let i=0;i<40;i++){
+    const x=(rnd()*100).toFixed(2),y=(rnd()*100).toFixed(2),c=cols[i%cols.length],r=.5+rnd()*.62,a=(.22+rnd()*.55).toFixed(2);
+    out.push(`radial-gradient(circle at ${x}% ${y}%, rgba(${c[0]},${c[1]},${c[2]},${a}) 0 ${r.toFixed(2)}px, transparent ${(r+.7).toFixed(2)}px)`);
+  }
+  return out.join(',');
+};
+const fitPremCard=root=>{
+  if(!root)return;
+  const slide=root.querySelector('.prem-slide')||root;
+  const host=slide.closest('.premhome')||slide.closest('.prem')||root;
+  const avail=Math.max(200,Math.min((host.clientWidth||innerWidth)*.94,1760));
+  const name=slide.querySelector('.prem-name');
+  if(name){
+    name.style.fontSize='';
+    const w=name.getBoundingClientRect().width;
+    if(w>avail){const s=parseFloat(getComputedStyle(name).fontSize)||40;name.style.fontSize=Math.max(15,s*avail/w).toFixed(2)+'px'}
+  }
+  const row=slide.querySelector('.prem-nomrow'),nom=row&&row.querySelector('.prem-nom');
+  if(row&&nom){
+    nom.style.fontSize='';
+    const nomW=nom.getBoundingClientRect().width,total=row.getBoundingClientRect().width;
+    if(total>avail&&nomW>0){
+      const s=parseFloat(getComputedStyle(nom).fontSize)||28,target=Math.max(40,avail-(total-nomW));
+      if(nomW>target)nom.style.fontSize=Math.max(13,s*target/nomW).toFixed(2)+'px';
+    }
+  }
+};
+let premHomeTimer=0,premHomeRO=null,premHomeIO=null;
 function premWinnerCard(n,ws,best){
   const w=ws[0],e=w.e,cover=entryImgs(e)[0]||'',ic=iconOf(n);
   const names=ws.map(x=>x.e.name).join(' · ');
-  const authors=[...new Set(ws.map(x=>String(x.e.author||'').trim()).filter(Boolean))].join(' · ');
   const ico=ic?`<img class="prem-ico" src="${esc(ic)}" alt="" aria-hidden="true" decoding="async" onerror="this.remove()">`:'';
-  return `<div class="prem-card${best?' best':''}">${cover?`<img class="prem-cover" src="${esc(cover)}" alt="" loading="${best?'eager':'lazy'}" decoding="async" onerror="this.remove()">`:''}<div class="prem-body"><span class="prem-kicker">${best?'Лучшая карта года':'Победитель номинации'}</span><div class="prem-nomrow">${ico}<h2 class="prem-nom">${esc(n.t)}</h2>${ico}</div><div class="prem-name">${esc(names)}</div>${authors?`<div class="prem-author">${esc(authors)}</div>`:''}${ws.length>1?'<div class="prem-tie">Ничья по голосам</div>':''}</div></div>`;
+  return `<div class="prem-slide${best?' best':''}"><div class="prem-panel"><span class="prem-kicker">${best?'ЛУЧШАЯ КАРТА ГОДА':'ПОБЕДИТЕЛЬ НОМИНАЦИИ'}</span><div class="prem-nomrow">${ico}<h2 class="prem-nom">${esc(n.t)}</h2>${ico}</div><div class="prem-coverwrap${cover?'':' noimg'}">${cover?`<img class="prem-cover" src="${esc(cover)}" alt="" loading="eager" decoding="async" onerror="this.parentNode.classList.add('noimg');this.remove()">`:''}</div><div class="prem-name">${esc(names)}</div>${ws.length>1?'<div class="prem-tie">Ничья по голосам</div>':''}</div></div>`;
 }
 function premCeremony(noms,winners){
   const old=document.getElementById('prem');if(old)old.remove();
@@ -415,30 +437,31 @@ function premCeremony(noms,winners){
   const steps=seq.length+(bestW?1:0);
   const root=document.createElement('div');
   root.id='prem';root.className='prem';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Объявление победителей');
-  root.innerHTML='<canvas class="prem-fw" aria-hidden="true"></canvas><div class="prem-top"><span class="prem-logo"><img src="favicon.png" alt="">МапПремия</span><button class="prem-skip" type="button">Пропустить</button></div><div class="prem-stage" id="premStage"></div><div class="prem-prog" aria-hidden="true"><i></i></div>';
+  root.style.setProperty('--prem-stars',premStars());
+  root.innerHTML='<canvas class="prem-fw" aria-hidden="true"></canvas><div class="prem-top"><span class="prem-logo"><img src="favicon.png" width="512" height="512" alt="">МАППРЕМИЯ</span><button class="prem-skip" type="button">Пропустить</button></div><div class="prem-stage" id="premStage"></div><div class="prem-prog" aria-hidden="true"><i></i></div>';
   document.body.appendChild(root);
   document.documentElement.classList.add('prem-lock');document.body.classList.add('prem-lock');
   const stage=root.querySelector('#premStage'),prog=root.querySelector('.prem-prog i'),skip=root.querySelector('.prem-skip');
   const cv=root.querySelector('.prem-fw'),ctx=cv.getContext('2d');
   let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2),parts=[],raf=0,last=0,nextB=0,run=true;
-  const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)};
+  const fit=()=>{W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);fitPremCard(stage)};
   fit();addEventListener('resize',fit);
   const PAL=['#ffc83d','#fff3b0','#ffe14d','#ffffff','#ff7ac8','#5bc8ff','#b8f25b'];
   let lastBoom=0;
   const boom=()=>{const t=performance.now();if(t-lastBoom<140)return;lastBoom=t;sfx('boom')};
   const burst=(x,y,n)=>{
-    const max=MOB?220:420;
+    const max=MOB?150:240;
     for(let i=0;i<n;i++){
       if(parts.length>max)parts.shift();
-      const a=Math.random()*Math.PI*2,v=(MOB?50:70)+Math.random()*(MOB?180:260),l=.9+Math.random()*1.1;
-      parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:120,s:1.5+Math.random()*2.2,c:PAL[Math.random()*PAL.length|0],life:l,max:l});
+      const a=Math.random()*Math.PI*2,v=(MOB?44:62)+Math.random()*(MOB?150:230),l=.85+Math.random()*1.05;
+      parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-36,g:110,s:1.4+Math.random()*2,c:PAL[Math.random()*PAL.length|0],life:l,max:l});
     }
     boom();
   };
   const loop=t=>{
     if(!run)return;
     const dt=Math.min((t-last)/1000||.016,.05);last=t;
-    if(t>nextB){nextB=t+(MOB?700:480)+Math.random()*420;burst(W*(.12+Math.random()*.76),H*(.14+Math.random()*.42),MOB?26:44)}
+    if(t>nextB){nextB=t+(MOB?1300:950)+Math.random()*650;burst(W*(.12+Math.random()*.76),H*(.14+Math.random()*.44),MOB?18:30)}
     ctx.clearRect(0,0,W,H);
     parts=parts.filter(p=>{p.life-=dt;return p.life>0});
     for(const p of parts){
@@ -453,30 +476,32 @@ function premCeremony(noms,winners){
     raf=requestAnimationFrame(loop);
   };
   last=performance.now();raf=requestAnimationFrame(loop);
-  burst(W*.5,H*.32,MOB?40:80);
-  let timers=[],idx=0,closed=false;
+  burst(W*.5,H*.32,MOB?34:68);
+  let timers=[],idx=0,closed=false,atFinal=false;
   const clear=()=>{timers.forEach(clearTimeout);timers=[]};
   const setStep=(html,pr)=>{
     stage.innerHTML=html;
-    requestAnimationFrame(()=>{const c=stage.firstElementChild;if(c)c.classList.add('in')});
+    fitPremCard(stage);
+    requestAnimationFrame(()=>{const c=stage.firstElementChild;if(c)c.classList.add('in');fitPremCard(stage)});
     prog.style.width=(pr*100).toFixed(1)+'%';
   };
+  let mo=null;
   const end=()=>{
     if(closed)return;closed=true;run=false;cancelAnimationFrame(raf);clear();
+    removeEventListener('resize',fit);
+    document.removeEventListener('keydown',kd);
+    if(mo)mo.disconnect();
     root.remove();document.documentElement.classList.remove('prem-lock');document.body.classList.remove('prem-lock');
     try{sessionStorage.setItem('mp-prem','1')}catch(e){}
   };
   const final=()=>{
     if(closed)return;
-    clear();skip.hidden=true;
-    const html='<div class="prem-final">'+(bestW
-      ? premWinnerCard(bestN,bestW,true)
-      : '<div class="prem-intro"><span class="prem-kicker">МапПремия 2026</span><h2>Победители</h2><p>Церемония завершена.</p></div>')
-      +'<div class="prem-end"><button class="btn prem-close" type="button">Смотреть сайт</button></div></div>';
+    clear();atFinal=true;
+    const html=bestW?premWinnerCard(bestN,bestW,true):'<div class="prem-slide"><div class="prem-panel"><span class="prem-kicker">МАППРЕМИЯ 2026</span><div class="prem-nomrow"><h2 class="prem-nom">ПОБЕДИТЕЛИ</h2></div><div class="prem-name">Церемония завершена</div></div></div>';
     setStep(html,1);
-    burst(W*.5,H*.4,MOB?50:90);
-    stage.querySelectorAll('.prem-close').forEach(b=>b.onclick=end);
-    const b=stage.querySelector('.prem-close');if(b)b.focus({preventScroll:true});
+    skip.hidden=false;skip.textContent='Смотреть сайт';skip.onclick=end;
+    burst(W*.5,H*.4,MOB?44:82);
+    fitPremCard(stage);
   };
   const next=()=>{
     if(closed)return;
@@ -484,19 +509,15 @@ function premCeremony(noms,winners){
     const n=seq[idx];
     setStep(premWinnerCard(n,winners[n.id],false),(idx+1)/steps);
     idx++;
-    burst(W*.5,H*.38,MOB?22:40);
-    timers.push(setTimeout(next,2600));
+    burst(W*.5,H*.38,MOB?20:36);
+    timers.push(setTimeout(next,3000));
   };
-  const intro=()=>{
-    setStep('<div class="prem-intro"><span class="prem-kicker">МапПремия 2026</span><h2>Объявление победителей</h2><p>Голоса подсчитаны. Смотрим, кто забирает номинации.</p></div>',0);
-    timers.push(setTimeout(next,2400));
-  };
-  skip.onclick=()=>{skip.hidden=true;final()};
-  const kd=e=>{if(e.key==='Escape'){e.preventDefault();if(closed)return;if(skip.hidden)end();else{skip.hidden=true;final()}}};
+  skip.onclick=()=>{if(!closed)final()};
+  const kd=e=>{if(e.key==='Escape'){e.preventDefault();if(closed)return;if(atFinal)end();else final()}};
   document.addEventListener('keydown',kd);
-  const mo=new MutationObserver(()=>{if(!document.body.contains(root)){document.removeEventListener('keydown',kd);mo.disconnect();run=false;cancelAnimationFrame(raf);clear();document.documentElement.classList.remove('prem-lock');document.body.classList.remove('prem-lock')}});
+  mo=new MutationObserver(()=>{if(!document.body.contains(root)){run=false;cancelAnimationFrame(raf);clear();removeEventListener('resize',fit);document.removeEventListener('keydown',kd);mo.disconnect();document.documentElement.classList.remove('prem-lock');document.body.classList.remove('prem-lock')}});
   mo.observe(document.body,{childList:true});
-  intro();
+  next();
 }
 const ask=(title,text,ok='Да',no='Отмена')=>new Promise(done=>{
   const m=document.createElement('div');m.className='mdl';
@@ -982,14 +1003,40 @@ if(page==='home'){
   let prem=prem0||{announced:false},res=resData||{};
   const drawHomeWinners=()=>{
     const old=document.getElementById('premhome');if(old)old.remove();
+    if(premHomeTimer){clearTimeout(premHomeTimer);premHomeTimer=0}
+    if(premHomeRO){premHomeRO.disconnect();premHomeRO=null}
+    if(premHomeIO){premHomeIO.disconnect();premHomeIO=null}
+    document.documentElement.classList.remove('premhome-show');
     if(!(prem&&prem.announced))return;
     const wins=winnersOf(noms,ent,res||{});
     const bestN=noms.find(n=>n.id==='best');
     const bestW=bestN&&wins[bestN.id]&&wins[bestN.id].length?wins[bestN.id]:null;
     const others=noms.filter(n=>n.id!=='best'&&wins[n.id]&&wins[n.id].length);
     if(!bestW&&!others.length)return;
-    $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome"><div class="premhome-h"><h2>Победители</h2><button class="btn ghost" id="premReplay" type="button">Смотреть церемонию</button></div>${others.length?`<div class="pwgrid">${others.map(n=>premWinnerCard(n,wins[n.id],false)).join('')}</div>`:''}${bestW?`<div class="pwbest">${premWinnerCard(bestN,bestW,true)}</div>`:''}</section>`);
-    $('#premReplay').onclick=()=>premCeremony(noms,wins);
+    const seq=[...others.map(n=>({n,ws:wins[n.id],best:false})),...(bestW?[{n:bestN,ws:bestW,best:true}]:[])];
+    $('#stats').insertAdjacentHTML('afterend',`<section class="premhome" id="premhome" aria-label="Победители"><div class="prem-top"><span class="prem-logo"><img src="favicon.png" width="512" height="512" alt="">МАППРЕМИЯ</span><button class="prem-skip" id="premReplay" type="button">Смотреть церемонию</button></div><div class="premhome-stage" id="premhomeStage" aria-live="polite"></div><div class="prem-prog" aria-hidden="true"><i></i></div></section>`);
+    const sec=$('#premhome'),stage=sec.querySelector('#premhomeStage'),prog=sec.querySelector('.prem-prog i');
+    sec.style.setProperty('--prem-stars',premStars());
+    let idx=0;
+    const show=()=>{
+      if(!document.body.contains(sec))return;
+      const it=seq[idx];
+      stage.innerHTML=premWinnerCard(it.n,it.ws,it.best);
+      fitPremCard(stage);
+      requestAnimationFrame(()=>{const c=stage.firstElementChild;if(c)c.classList.add('in');fitPremCard(stage)});
+      prog.style.width=((idx+1)/seq.length*100).toFixed(1)+'%';
+      premHomeTimer=setTimeout(()=>{idx=(idx+1)%seq.length;show()},it.best?5200:3840);
+    };
+    show();
+    sec.querySelector('#premReplay').onclick=()=>{if(premHomeTimer){clearTimeout(premHomeTimer);premHomeTimer=0}premCeremony(noms,wins)};
+    if(typeof ResizeObserver!=='undefined'){premHomeRO=new ResizeObserver(()=>fitPremCard(stage));premHomeRO.observe(sec)}
+    if(typeof IntersectionObserver!=='undefined'){
+      premHomeIO=new IntersectionObserver(es=>{
+        const e=es[es.length-1];
+        document.documentElement.classList.toggle('premhome-show',!!(e&&e.isIntersecting&&e.intersectionRatio>=.55));
+      },{threshold:[0,.35,.55,.75,1]});
+      premHomeIO.observe(sec);
+    }
     let seen=false;try{seen=sessionStorage.getItem('mp-prem')==='1'}catch(e){}
     if(!seen)setTimeout(()=>premCeremony(noms,wins),700);
     else{burst(innerWidth*.5,innerHeight*.3,MOB?18:30,110);confetti(30)}
