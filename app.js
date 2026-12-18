@@ -1,4 +1,4 @@
-import {ready,db,auth,FS,AU} from './fb.js?v=58';
+import {ready,db,auth,FS,AU} from './fb.js?v=59';
 import {firebaseConfig} from './firebase-config.js';
 export const DEFAULT=[
  {id:'best',t:'Лучшая карта',d:'Главная номинация премии: карта, которая показала всё на высшем уровне. Для участия нужно не меньше 10 тысяч просмотров на Minecraft Inside.',c:'#b8f25b'},
@@ -125,32 +125,37 @@ const withTimeout=(p,ms=LIVE_MS)=>new Promise((res,rej)=>{const t=setTimeout(()=
 const cacheAll=k=>{try{const v=JSON.parse(sessionStorage.getItem('mpc_'+k)||'null');return v&&v.d!=null?v:null}catch(e){return null}};
 const cacheGet=(k,ttl=120000)=>{const v=cacheAll(k);return v&&Date.now()-v.t<ttl?v.d:null};
 const cacheSet=(k,d)=>{try{sessionStorage.setItem('mpc_'+k,JSON.stringify({t:Date.now(),d}))}catch(e){}};
-const CAT_VER=58;
+const CAT_VER=59;
 let CATALOG=null;
+const catLocalGet=()=>{try{const v=JSON.parse(localStorage.getItem('mp_catalog')||'null');return v&&Array.isArray(v.entries)&&v.entries.length?v:null}catch(e){return null}};
+const catLocalSet=d=>{try{localStorage.setItem('mp_catalog',JSON.stringify(d))}catch(e){}};
 async function getCatalog(){
   if(CATALOG)return CATALOG;
+  const local=catLocalGet();
+  if(local&&Number(local.v)===CAT_VER)return CATALOG={ok:true,...local};
   const c=cacheGet('catalog',600000);
   if(c&&Array.isArray(c.entries)&&Number(c.v)===CAT_VER)return CATALOG={ok:true,...c};
   try{
-    const r=await withTimeout(fetch('catalog.json?v='+CAT_VER),3000);
-    if(r.ok){const d=await withTimeout(r.json(),3000);if(d&&Array.isArray(d.entries)){CATALOG={shots:{},shotsSig:{},nominations:[],ok:true,...d};cacheSet('catalog',CATALOG);return CATALOG}}
+    const r=await withTimeout(fetch('catalog.json?v='+CAT_VER),9000);
+    if(r.ok){const d=await withTimeout(r.json(),6000);if(d&&Array.isArray(d.entries)){CATALOG={shots:{},shotsSig:{},nominations:[],ok:true,...d};cacheSet('catalog',CATALOG);catLocalSet(CATALOG);return CATALOG}}
   }catch(e){}
+  if(local&&Array.isArray(local.entries)&&local.entries.length){CATALOG={shots:{},shotsSig:{},nominations:[],ok:true,...local,stale:true};return CATALOG}
   CATALOG={entries:[],shots:{},shotsSig:{},nominations:[],ok:false};
   return CATALOG;
 }
 export async function getNoms(){
   const c=cacheGet('noms');
   if(Array.isArray(c)&&c.length)return c;
+  const old=cacheAll('noms');
+  if(Array.isArray(old&&old.d)&&old.d.length)return old.d;
+  const cat=await getCatalog();
+  if(Array.isArray(cat.nominations)&&cat.nominations.length){const res=mergeNoms(cat.nominations);cacheSet('noms',res);return res}
   let live=[];
   if(ready)try{
     const s=await withTimeout(FS.getDocs(FS.query(FS.collection(db,'nominations'),FS.orderBy('order'))));
     live=s.docs.map(d=>({id:d.id,...d.data()}));
   }catch(e){}
   if(live.length){const res=mergeNoms(live);cacheSet('noms',res);return res}
-  const old=cacheAll('noms');
-  if(Array.isArray(old&&old.d)&&old.d.length)return old.d;
-  const cat=await getCatalog();
-  if(Array.isArray(cat.nominations)&&cat.nominations.length)return mergeNoms(cat.nominations);
   return mergeNoms(live);
 }
 async function hydrateEntry(o,staticShots){
@@ -201,35 +206,40 @@ async function fetchLiveEntries(){
   return out;
 }
 async function getEntries(){
-  const c=cacheGet('entries58',180000);
+  const c=cacheGet('entries59',180000);
   if(Array.isArray(c)&&c.length)return c;
-  const old=cacheAll('entries58'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
-  const [cat,live]=await Promise.all([getCatalog(),fetchLiveEntries().catch(()=>[])]);
+  const old=cacheAll('entries59'),stale=Array.isArray(old&&old.d)&&old.d.length?old.d:null;
+  const cat=await getCatalog();
   const shots=cat.shots||{},sigs=cat.shotsSig||{},shotsReady=cat.ok!==false&&Object.keys(shots).length>0;
   let out=[];
-  if(live.length){
-    const need=[];
-    out=live.map(e=>{
-      const o={...e};
-      const sh=Array.isArray(shots[o.id])&&shots[o.id].length?shots[o.id]:null;
-      const sig=Number(sigs[o.id]||0),lv=Number(o.imgv||0);
-      if(sh&&lv===sig)o.imgs=absShots(sh);
-      else if(shotsReady||Number(o.imgv||0)>0)need.push({o,sh});
-      return o;
-    });
-    if(need.length)await Promise.all(need.map(x=>hydrateEntry(x.o,x.sh)));
-  }else if(Array.isArray(cat.entries)&&cat.entries.length){
+  if(Array.isArray(cat.entries)&&cat.entries.length){
     out=cat.entries.map(e=>{
       const o={...e},sh=Array.isArray(shots[o.id])?shots[o.id]:[];
-      o.imgs=absShots(Array.isArray(shots[o.id])?shots[o.id]:[]);o._static=true;return o;
+      o.imgs=sh.length?absShots(sh):entryImgs(e);o._static=true;return o;
     });
-  }else out=stale||[];
+  }else{
+    const live=await fetchLiveEntries().catch(()=>[]);
+    if(live.length){
+      const need=[];
+      out=live.map(e=>{
+        const o={...e};
+        const sh=Array.isArray(shots[o.id])&&shots[o.id].length?shots[o.id]:null;
+        const sig=Number(sigs[o.id]||0),lv=Number(o.imgv||0);
+        if(sh&&lv===sig)o.imgs=absShots(sh);
+        else if(shotsReady||Number(o.imgv||0)>0)need.push({o,sh});
+        return o;
+      });
+      if(need.length)await Promise.all(need.map(x=>hydrateEntry(x.o,x.sh)));
+    }else out=stale||[];
+  }
   out.forEach(o=>{if(!Array.isArray(o.imgs))o.imgs=[]});
-  if(out.length)cacheSet('entries58',out);
+  if(out.length)cacheSet('entries59',out);
   return out.length?out:(stale||[]);
 }
 export async function getResults(force){
-  if(!force){const c=cacheGet('results',90000);if(c&&typeof c==='object')return c}
+  const c=cacheGet('results',force?90000:300000);
+  if(c&&typeof c==='object')return c;
+  if(!force)return {};
   if(!ready)return {};
   try{
     const s=await withTimeout(FS.getDocs(FS.collection(db,'results')));
@@ -239,7 +249,9 @@ export async function getResults(force){
   }catch(e){const old=cacheAll('results');return old&&old.d&&typeof old.d==='object'?old.d:{}}
 }
 export async function getPremiere(force){
-  if(!force){const c=cacheGet('prem',15000);if(c&&typeof c==='object')return c}
+  const c=cacheGet('prem',force?15000:300000);
+  if(c&&typeof c==='object')return c;
+  if(!force)return {announced:false};
   if(!ready)return {announced:false};
   try{
     const d=await withTimeout(FS.getDoc(FS.doc(db,'settings','premiere')));
@@ -612,7 +624,7 @@ if(page==='replays'){
   else try{FS.onSnapshot(FS.query(FS.collection(db,'replays'),FS.orderBy('created','desc')),sn=>draw(sn.docs.map(d=>d.data()).filter(r=>ytId('https://youtu.be/'+r.vid)&&r.title)),()=>draw([]))}catch(e){draw([])}
 }
 if(page==='nominations'){
-  const [noms0,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(true),getResults(true)]);
+  const [noms0,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
   let res0=resData||{};
   document.documentElement.classList.add('snap');
   const perNow=()=>innerWidth>800?3:innerWidth>520?2:1;
@@ -647,7 +659,7 @@ if(page==='nominations'){
   if(ready)try{FS.onSnapshot(FS.query(FS.collection(db,'nominations'),FS.orderBy('order')),sn=>{const l=mergeNoms(sn.docs.map(d=>({id:d.id,...d.data()})));wins=winnersOf(l,ent,res0);draw(l)},()=>{})}catch(e){}
 }
 if(page==='nomination'){
-  const [noms,ent,prem0]=await Promise.all([getNoms(),getEntries(),getPremiere(true)]);
+  const [noms,ent,prem0]=await Promise.all([getNoms(),getEntries(),getPremiere()]);
   const n=noms.find(x=>x.id===new URLSearchParams(location.search).get('id'))||noms[0];
   document.title=n.t+' - МапПремия';
   const seoDesc=n.d||'Номинация МапПремии 2026: участники, скриншоты карт, описания и голосование.';
@@ -874,7 +886,7 @@ if(page==='nomination'){
   }
 }
 if(page==='voting'){
-  const [noms,ent,prem0]=await Promise.all([getNoms(),getEntries(),getPremiere(true)]);
+  const [noms,ent,prem0]=await Promise.all([getNoms(),getEntries(),getPremiere()]);
   let announced=!!(prem0&&prem0.announced);
   const box=$('#vstatus'),resBox=$('#vres'),nomsBox=$('#vnoms');
   if(nomsBox)nomsBox.innerHTML=noms.map(n=>nomTile(n,ent)).join('');
@@ -1003,7 +1015,7 @@ if(page==='apply'){
 }
 
 if(page==='home'){
-  const [noms,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(true),getResults(true)]);
+  const [noms,ent,prem0,resData]=await Promise.all([getNoms(),getEntries(),getPremiere(),getResults()]);
   const authors=new Set(ent.map(e=>String(e.author||'').trim().toLowerCase()).filter(Boolean)).size;
   const items=[[noms.length,'номинаций'],[ent.length,'карт'],[authors,'авторов']].filter(x=>x[0]>0);
   $('#stats').innerHTML=items.map(([v,l])=>`<div><b data-v="${v}">0</b><span>${l}</span></div>`).join('');
